@@ -759,9 +759,9 @@ def publish(data, dry_run=None):
     if paste:
         pass
     elif structured:
-        # 뉴스별 이미지 준비(기사 og:image, 없으면 Gamma).
+        # 뉴스별 이미지 준비(기사 og:image, 없으면 Codesign 정보 이미지 — 2026-12-01 Gamma 에서 바꿈).
         # no_images: 기사가 없는 글(진로·자격증 시리즈)은 건너뛴다 — 넣어 봐야
-        # 내용과 무관한 그림이고, Gamma 는 편당 크레딧 10을 태운다(2026-09-23 확인).
+        # 내용과 무관한 그림이다(예전 Gamma 는 편당 크레딧 10을 태웠다, 2026-09-23 확인).
         if data.get("no_images"):
             log("이미지 준비 건너뜀(no_images).")
         else:
@@ -771,8 +771,7 @@ def publish(data, dry_run=None):
             except Exception as e:
                 log(f"뉴스 이미지 준비 실패(이미지 없이 진행): {e}")
         # 상단 배너(제목·날짜 헤더). config.blog.banner 로 끌 수 있다.
-        # 여기서는 Gamma 를 쓰지 않는다 — 헤더는 제목/날짜를 넣는 고정 서식이고,
-        # Gamma 는 유료 크레딧을 쓰므로 뉴스별 삽화(article_image)에만 남긴다.
+        # 헤더는 제목/날짜를 넣는 고정 서식(make_banner)이다.
         want_banner = (not data.get("no_banner")
                        and cfg.get("blog", {}).get("banner", True))
         if want_banner and not data.get("banner"):
@@ -784,6 +783,7 @@ def publish(data, dry_run=None):
                 log(f"배너 생성 실패, 배너 없이 진행: {e}")
     else:
         # (구버전 글) 상단 이미지 생성: image.source=gamma 면 Gamma, 아니면 배너. 폴백 보장.
+        # 2026-12-01 Gamma 를 쓰지 않기로 해(사용자 지정) config image.source 는 banner 다.
         want_image = not data.get("no_banner") and cfg.get("blog", {}).get("banner", True)
         img_source = cfg.get("image", {}).get("source", "banner")
         if want_image and not data.get("banner"):

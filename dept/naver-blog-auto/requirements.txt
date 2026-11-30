@@ -4,3 +4,4 @@ pyperclip>=1.9.0
 Pillow>=10.0.0
 pypdf
 cryptography>=42  # shared/secret_env.py(암호화 환경설정)
+mcp==1.26.0   # Codesign(codesign-mcp) stdio 호출, 2026-12-01

@@ -2,8 +2,9 @@
 
 1) 기사 URL(Google News 링크)을 헤드리스 브라우저로 열어 실제 기사로 리다이렉트시킨 뒤
    og:image 를 추출·다운로드한다.
-2) 기사 이미지가 없으면 Gamma 로 그 뉴스용 이미지를 생성한다.
-각 block 에 block["image"] (경로 또는 None), block["image_from"] ("article"/"gamma") 설정.
+2) 기사 이미지가 없으면 Codesign 으로 그 뉴스용 정보 이미지를 만든다(2026-12-01 Gamma 에서 바꿈 —
+   사용자: "codesign 사용으로 바꿔줘요. gamma는 디자인이 맘에 안들어요.").
+각 block 에 block["image"] (경로 또는 None), block["image_from"] ("article"/"codesign") 설정.
 """
 import os
 import time
@@ -103,23 +104,23 @@ def prepare_images(blocks, gamma_fallback=True):
                         blk["image_from"] = "article"
                         log(f"[{i}] 기사 이미지 확보")
                         continue
-                log(f"[{i}] 기사 이미지 없음 → Gamma 대체 예정")
+                log(f"[{i}] 기사 이미지 없음 → Codesign 대체 예정")
             except Exception as e:
-                log(f"[{i}] 기사 이미지 추출 실패({type(e).__name__}) → Gamma 대체 예정")
+                log(f"[{i}] 기사 이미지 추출 실패({type(e).__name__}) → Codesign 대체 예정")
     finally:
         d.quit()
 
-    if gamma_fallback:
-        from gamma_image import make_news_gamma_image
+    if gamma_fallback:                      # 이름은 호출부 호환용으로 그대로 둔다(실제는 Codesign)
+        from codesign_news_image import make_news_codesign_image
         for i, blk in enumerate(blocks, 1):
             if blk.get("image"):
                 continue
             try:
-                blk["image"] = make_news_gamma_image(blk)
-                blk["image_from"] = "gamma"
-                log(f"[{i}] Gamma 대체 이미지 생성")
+                blk["image"] = make_news_codesign_image(blk)
+                blk["image_from"] = "codesign"
+                log(f"[{i}] Codesign 대체 이미지 생성")
             except Exception as e:
-                log(f"[{i}] Gamma 대체 이미지 실패: {e}")
+                log(f"[{i}] Codesign 대체 이미지 실패(이미지 없이 진행): {type(e).__name__}: {str(e)[:200]}")
     return blocks
 
 
