@@ -12,7 +12,7 @@ CLI 가 실패하면(사용 한도·로그인·시간 초과) Anthropic 키로 �
   "llm_cli": {"enabled": true}        # 끄면 CLI 를 건너뛴다
   "anthropic_api_key": "..."          # 대비책
   "local_llm": {"enabled": true, "model": "qwen3.5:9b-32k", "tasks": ["polish"]}  # client(cfg, task=...) 일 때 Ollama 먼저
-  "free_llm": {"enabled": true, "model": "inclusionai/ling-3.2-flash:free", "tasks": ["polish", "caption"]}  # 그다음 OpenRouter 무료
+  "free_llm": {"enabled": true, "model": "auto", "tasks": ["polish", "caption"]}  # 그다음 OpenRouter 무료
 
 사용: from shared.llm import client;  client(cfg).messages.create(model=..., ...)
       — Anthropic(api_key=...) 자리에 그대로 바꿔 끼우면 된다.
@@ -388,9 +388,57 @@ class _OpenRouterMessages(_OllamaMessages):
         text = (c.get("message") or {}).get("content") or ""
         if not text.strip():
             raise RuntimeError("빈 응답")
+        _free_cache(last_ok=self.model)
         return _Block(content=[_Block(type="text", text=text)], role="assistant",
                       stop_reason="max_tokens" if c.get("finish_reason") == "length" else "end_turn",
                       model=f"openrouter:{d.get('model', self.model)}")
+
+
+_FREE_CACHE = __import__("os").path.join(__import__("os").path.expanduser("~"), ".cache", "autosns_openrouter_free.json")
+
+
+def _free_cache(**upd):
+    """무료 모형 목록과 마지막 성공 모형을 기억한다. upd 가 있으면 덮어 쓰고, 늘 현재 내용을 돌려준다."""
+    import json
+    import os
+    try:
+        with open(_FREE_CACHE, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        d = {}
+    if upd:
+        d.update(upd)
+        try:
+            os.makedirs(os.path.dirname(_FREE_CACHE), exist_ok=True)
+            with open(_FREE_CACHE, "w", encoding="utf-8") as f:
+                json.dump(d, f, ensure_ascii=False)
+        except OSError:
+            pass
+    return d
+
+
+def free_models(base="https://openrouter.ai/api/v1", n=3, ttl=6 * 3600):
+    """지금 OpenRouter 에 있는 무료(:free) 글 모형 n 개. 마지막에 성공한 모형을 맨 앞에, 나머지는 컨텍스트가 긴 순.
+    목록은 6시간 기억한다. 목록을 못 받으면 openrouter/free(자동 배정) 하나로 버틴다."""
+    import json
+    import time
+    import urllib.request
+    d = _free_cache()
+    ids = d.get("models")
+    if not ids or time.time() - d.get("fetched", 0) > ttl:
+        try:
+            with urllib.request.urlopen(base.rstrip("/") + "/models", timeout=20) as r:
+                data = json.load(r)["data"]
+            text = [m for m in data if m["id"].endswith(":free")
+                    and "text" in ((m.get("architecture") or {}).get("output_modalities") or ["text"])]
+            ids = [m["id"] for m in sorted(text, key=lambda m: -(m.get("context_length") or 0))]
+            d = _free_cache(models=ids, fetched=time.time())
+        except Exception as e:
+            _log(f"LLM: OpenRouter 무료 목록 실패 → openrouter/free ({type(e).__name__})")
+            ids = ids or []
+    last = d.get("last_ok")
+    order = ([last] if last in ids else []) + [i for i in ids if i != last]
+    return (order[:n] or ["openrouter/free"])
 
 
 class _OpenRouter:
@@ -424,8 +472,12 @@ def client(cfg, task=None):
         gws.append((f"로컬 Ollama({model})", _Ollama(model, ol.get("base_url", "http://127.0.0.1:11434"))))
     fr = cfg.get("free_llm") or {}   # 크레딧 절약 규칙: Ollama → OpenRouter 무료 → 주 모형(CLI) 순
     if task and fr.get("enabled", True) and task in fr.get("tasks", ["polish", "caption"]):
-        model = fr.get("model", "inclusionai/ling-3.2-flash:free")   # 2026-11-15 비교: 자동 배정은 빈 답·400, gemma 429, nemotron 빈 답
-        gws.append((f"OpenRouter 무료({model})", _OpenRouter(model, fr.get("base_url", "https://openrouter.ai/api/v1"))))
+        # 2026-11-30: 고정 모형이 내려가 404 가 난 뒤로 기본은 "auto" — 지금 있는 무료 모형을 골라 차례로 시도
+        model = fr.get("model", "auto")
+        fbase = fr.get("base_url", "https://openrouter.ai/api/v1")
+        picks = free_models(fbase, fr.get("auto_count", 3)) if model == "auto" else [model]
+        for m in picks:
+            gws.append((f"OpenRouter 무료({m})", _OpenRouter(m, fbase)))
     if g.get("text_enabled"):           # 예전 방식(게이트웨이로 글 쓰기)을 일부러 켠 경우만
         gws += [(f"학교 게이트웨이{label}", Anthropic(api_key=k, base_url=base, max_retries=1, timeout=180))
                 for label, k in usable_gateway_keys(cfg)]
@@ -433,3 +485,4 @@ def client(cfg, task=None):
         gws.append(("Max 구독(claude CLI)", _Cli()))
     direct = Anthropic(api_key=cfg["anthropic_api_key"]) if cfg.get("anthropic_api_key") else None
     return _Client(gws, direct, {**DEFAULT_MAP, **(g.get("model_map") or {})})
+
