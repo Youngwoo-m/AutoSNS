@@ -1,7 +1,8 @@
 # 인스타그램 재난안전 카드뉴스 자동화
 
-재난안전 뉴스(Google News RSS) → Claude로 카드 문구 생성 → **로컬 렌더러(KoPubWorld)**
-로 카드(PNG) 생성 → **인스타그램 캐러셀**로 자동 게시. 매주 자동 실행(launchd).
+재난안전 뉴스(Google News RSS) → Claude로 카드 문구 생성 → **Codesign 디자인**으로
+카드(PNG) 생성(실패하면 로컬 렌더러) → 조교 이메일로 발송. 수·토 자동 실행.
+(2026-11-24부터 인스타 계정 정지로 직접 게시 대신 `instagram.email_to` 조교 메일로 보낸다.)
 
 기존 `naver-blog-auto` 와 **독립**된 프로젝트입니다(다른 크롬 프로필·스케줄·로그).
 
@@ -10,18 +11,32 @@
 ```
 fetch_news.py         재난안전 뉴스 수집 (네이버 프로젝트와 동일 로직, API 키 불필요)
 generate_cards.py     Claude API → 카드별 문구 + 캡션 + 해시태그 (사실성 원칙 유지)
-render_cards_local.py  [기본] 로컬 HTML+헤드리스Chrome → KoPubWorld 카드 PNG
-gamma_make.py         [옵션] Gamma REST API → 소셜 카드 PNG (config card_renderer="gamma")
+render_cards_codesign.py [기본] Codesign(CE.SDK) → 남색·호박색 카드 PNG (codesign_cards.js 가 페이지 틀)
+render_cards_local.py  [대체] 로컬 HTML+헤드리스Chrome → KoPubWorld 카드 PNG (Codesign 실패 시 자동)
+gamma_make.py         [쓰지 않음] Gamma REST API (2026-11-30 사용자 지시로 Gamma 디자인 중단)
+email_delivery.py     카드 PNG·캡션을 조교 이메일로 발송 (instagram.paused + email_to)
 post_instagram.py     Selenium → 인스타 웹 캐러셀 게시 (dry-run 안전장치)
 run_weekly.py         위 단계를 묶은 주간 엔트리 (스케줄러가 호출, 실제 게시)
 ```
 
 ### 카드 렌더러 (config `card_renderer`)
-- `"local"` (기본): setup 폴더의 `assets/FONTS/` 에 있는 **KoPubWorld Dotum** 폰트로 직접 렌더.
+- `"codesign"` (기본, 2026-11-30 사용자 지정 「gamma로 디자인하지 않고, codesign으로」):
+  `npx @imgly/codesign-mcp@0.4.1` 를 stdio 로 띄워 Claude 없이 카드를 만든다(한 번에 약 13~40초).
+  - 디자인: 짙은 남색 `#0E1A2B` 바탕, 호박색 `#F5B841` 강조, 1080×1080. 위쪽 칩(재난안전판 「이번 주 재난안전 소식」,
+    토요일 AI판 「이번 주 AI 소식」)·쪽번호, 아래쪽 줄·학과 로고·「넘겨 보기 →」(마지막 장 제외).
+  - 장 종류: 표지(날짜·제목 강조·요약), 핵심 포인트(번호 목록), 뉴스(소제목+설명 또는 문단), 마무리(CTA).
+  - 글꼴: 제목 Pretendard Bold, 본문 KoPub 돋움 Bold. CE.SDK 는 한글을 단어 중간에서 끊으므로
+    줄바꿈은 파이썬이 실제 글꼴 폭으로 계산해 넣는다.
+  - 넘치는 장(아래 한계 900px)은 글자를 0.9배씩 줄여 최대 5번 다시 만든다.
+  - 제목에 이모지를 넣지 않는다. 그림 안 글자를 AI 가 그리지 않는다(모두 편집 가능한 글자 객체).
+  - Windows 에서 npx 캐시의 `resource-route.js` 경로 버그를 실행 전에 자동으로 고친다(원본 `.orig`).
+  - 실패하면 로그에 「Codesign 카드 실패 → 로컬 렌더러로」를 남기고 아래 로컬 렌더러로 만든다.
+  - 인포그래픽 장·표지 사진은 아직 Codesign 경로에 없다.
+- `"local"` (대체): setup 폴더의 `assets/FONTS/` 에 있는 **KoPubWorld Dotum** 폰트로 직접 렌더.
   단어 중간 줄바꿈·한 글자 위도우를 CSS(word-break:keep-all + text-wrap:pretty)+JS 오토핏으로
   원천 차단. Gamma 크레딧 불필요.
   폰트 경로는 `local_render.font_dir` — **비워두면 `../FONTS` 를 자동으로 찾습니다.**
-- `"gamma"`: Gamma REST API 로 AI 디자인 카드 생성(유료 크레딧). `gamma_api_key` 필요.
+- `"gamma"`: 쓰지 않는다(2026-11-30). 코드만 남겨 두었다.
 
 ## 릴 영상 제작 지침 (2026-10-28 정리)
 
@@ -57,7 +72,7 @@ run_weekly.py         위 단계를 묶은 주간 엔트리 (스케줄러가 호
 
 ```
 ./.venv/bin/python generate_cards.py        # 문구 생성 → posts/<stamp>.json/.txt
-./.venv/bin/python gamma_make.py            # 카드 PNG 생성 → posts/cards_<stamp>/
+python render_cards_codesign.py posts/<stamp>.json   # Codesign 카드 → posts/cards_LOCALTEST_CS_<stamp>/
 ./.venv/bin/python post_instagram.py        # '공유하기' 직전까지만 진행(dry-run)
 ```
 `logs/` 의 단계별 스크린샷(`caption_screen`, `before_share`)으로 카드·캡션을 확인하세요.
@@ -84,5 +99,5 @@ bash setup_schedule.sh
 - 인스타그램 웹 자동화는 메타 ToS 상 권장 방식이 아니며 DOM 변경·봇 탐지로 깨질 수 있습니다.
   주 1회 저빈도 + 실제 로그인 프로필로 위험을 낮췄지만, 계정 제재 가능성은 0이 아닙니다.
   더 안정적인 운영이 필요하면 추후 인스타그램 Graph API(비즈니스 계정) 방식으로 전환 가능.
-- 비용: Claude(문구) 수 센트 + Gamma 크레딧(카드 1세트). 둘 다 종량.
+- 비용: Claude(문구) 수 센트. 카드 디자인(Codesign 로컬 엔진)은 크레딧을 쓰지 않는다.
 ```
