@@ -341,7 +341,7 @@
       "policy_revision": "plan-1",
       "activation_status": "unknown",
       "source_evidence": "ax-console/config/automations.json",
-      "warning": "2026-10-18 18:29 콘솔에서 끔 — 사유 미기록(장애 목록 정리 때 launchd_control.log 로 확인) · 카탈로그 항목만으로 실제 일정 소유자를 확정하지 않음; Windows 예약 작업과의 대응 미검증",
+      "warning": "2026-10-18 18:29 콘솔에서 끔 — 사유 미기록(Mac 시절 기록, 장애 목록 정리 때 launchd_control.log 로 확인) · 카탈로그 항목만으로 실제 일정 소유자를 확정하지 않음; Windows 예약 작업과의 대응 미검증",
       "schedule_owner_status": "unknown"
     },
     "ytcareer.weekly": {
@@ -380,7 +380,7 @@
       "policy_revision": "plan-1",
       "activation_status": "unknown",
       "source_evidence": "ax-console/config/automations.json",
-      "warning": "2026-10-18 18:36 콘솔에서 끔 — 사유 미기록(장애 목록 정리 때 launchd_control.log 로 확인) · 카탈로그 항목만으로 실제 일정 소유자를 확정하지 않음; Windows 예약 작업과의 대응 미검증",
+      "warning": "2026-10-18 18:36 콘솔에서 끔 — 사유 미기록(Mac 시절 기록, 장애 목록 정리 때 launchd_control.log 로 확인) · 카탈로그 항목만으로 실제 일정 소유자를 확정하지 않음; Windows 예약 작업과의 대응 미검증",
       "schedule_owner_status": "unknown"
     },
     "disastershorts.weekly": {
@@ -419,7 +419,7 @@
       "policy_revision": "plan-1",
       "activation_status": "unknown",
       "source_evidence": "ax-console/config/automations.json",
-      "warning": "2026-10-17 13:30 사용자 요청으로 중지(launchd bootout+disable, tiktok_web.daily=false). 캡션 입력칸을 못 찾는 실패가 반복된 뒤. 다시 켜려면 둘 다 되돌린다. · 카탈로그 항목만으로 실제 일정 소유자를 확정하지 않음; Windows 예약 작업과의 대응 미검증",
+      "warning": "2026-10-17 13:30 사용자 요청으로 중지(Mac 시절 launchd 에서 내리고 끔, tiktok_web.daily=false). 캡션 입력칸을 못 찾는 실패가 반복된 뒤. 다시 켜려면 Windows 예약 작업과 tiktok_web.daily 를 둘 다 되돌린다. · 카탈로그 항목만으로 실제 일정 소유자를 확정하지 않음; Windows 예약 작업과의 대응 미검증",
       "schedule_owner_status": "unknown"
     },
     "xpromo.daily": {
@@ -458,7 +458,7 @@
       "policy_revision": "plan-1",
       "activation_status": "unknown",
       "source_evidence": "ax-console/config/automations.json",
-      "warning": "2026-10-18 18:27 콘솔에서 끔 — 사유 미기록(장애 목록 정리 때 launchd_control.log 로 확인) · 카탈로그 항목만으로 실제 일정 소유자를 확정하지 않음; Windows 예약 작업과의 대응 미검증",
+      "warning": "2026-10-18 18:27 콘솔에서 끔 — 사유 미기록(Mac 시절 기록, 장애 목록 정리 때 launchd_control.log 로 확인) · 카탈로그 항목만으로 실제 일정 소유자를 확정하지 않음; Windows 예약 작업과의 대응 미검증",
       "schedule_owner_status": "unknown"
     },
     "captionrecheck.weekly": {
@@ -471,7 +471,7 @@
       "policy_revision": "plan-1",
       "activation_status": "unknown",
       "source_evidence": "ax-console/config/automations.json",
-      "warning": "2026-10-18 18:27 콘솔에서 끔 — 사유 미기록(장애 목록 정리 때 launchd_control.log 로 확인) · 카탈로그 항목만으로 실제 일정 소유자를 확정하지 않음; Windows 예약 작업과의 대응 미검증",
+      "warning": "2026-10-18 18:27 콘솔에서 끔 — 사유 미기록(Mac 시절 기록, 장애 목록 정리 때 launchd_control.log 로 확인) · 카탈로그 항목만으로 실제 일정 소유자를 확정하지 않음; Windows 예약 작업과의 대응 미검증",
       "schedule_owner_status": "unknown"
     },
     "naverblog.weekly": {
