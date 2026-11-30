@@ -135,6 +135,21 @@ def _region_rank(item, region_priority, exclude=()):
     return len(region_priority)
 
 
+# 기관 행정 기사(점검·캠페인·대책 등)와 실제 사건·위험 기사를 가른다(2026-12-01).
+# 학과 뉴스 숏츠 48편: 행정 기사 12편 조회 중앙값 138, 사건·위험 기사 36편 535(지난 120일 누적).
+_ADMIN = re.compile(r"점검|캠페인|당부|대책|회의|간담회|훈련|결의|협약|교육|홍보|발대식|표창|시상|순찰|지도"
+                    r"|예방|인사|임명|결산|사업|운영|총력|만든다|추진")
+# 실제로 일이 일어났음을 말하는 말만 센다('산불'·'사고'는 '산불 예방'·'사고 예방 교육'에도 나와 빼다)
+_EVENT = re.compile(r"사망|숨져|숨진|부상|중상|경상|붕괴|침수|정전|지진|규모|경보|주의보|특보|대피|진화|전소"
+                    r"|피해|실종|추돌|충돌|발생|큰불|폭발|누출|화상|발사")
+
+
+def is_admin_news(title):
+    """일어난 사건·위험 없이 기관 활동(점검·예방 홍보·인사 등)만 다룬 제목이면 True."""
+    t = title or ""
+    return bool(_ADMIN.search(t)) and not _EVENT.search(t)
+
+
 def _select_rank(item, region_priority, exclude=(), extra_terms=(), strict=False):
     """최종 선정 순서: 재난 관련 지역 기사 → 재난 관련 기타 지역 → 재난 무관 기사.
 
@@ -360,7 +375,17 @@ def fetch_news():
     if region_priority:
         rel_extra = cfg.get("relevance_extra", [])
         strict = cfg.get("relevance_strict", False)   # 행사·홍보·문화재 기사 거르기(keyword_terms 엄격 모드)
-        results.sort(key=lambda x: _select_rank(x, region_priority, region_exclude, rel_extra, strict))
+        if cfg.get("event_first", False):
+            # 재난 관련 사건·위험 기사(지역순) → 재난 관련 행정 기사(지역순) → 무관 기사. 숏츠만 켬(2026-12-01)
+            n_reg = len(region_priority)
+
+            def _key(x):
+                r = _select_rank(x, region_priority, region_exclude, rel_extra, strict)
+                return (r > n_reg, is_admin_news(x.get("title", "")), r)
+            results.sort(key=_key)
+            log(f"사건·위험 기사 먼저(행정 기사 {sum(is_admin_news(x.get('title', '')) for x in results)}건 뒤로)")
+        else:
+            results.sort(key=lambda x: _select_rank(x, region_priority, region_exclude, rel_extra, strict))
     results = results[:max_items]
     # Esri 글은 날짜가 조금 지나도 참고 가치가 커서, 최소 N건은 자리를 보장한다
     keep = cfg.get("esri_keep", 2)
