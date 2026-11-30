@@ -21,6 +21,15 @@ from post_instagram import post_carousel, post_reel
 def _make_cards(data):
     """config.card_renderer 에 따라 카드 이미지를 만든다. 기본 'local'(KoPubWorld)."""
     renderer = load_config().get("card_renderer", "local")
+    if renderer == "codesign":
+        # 2026-11-30 사용자 지정: 자동 카드뉴스도 Codesign 디자인. 실패하면 로컬 렌더러로 넘긴다.
+        try:
+            from render_cards_codesign import make_cards as cs_make
+            log("카드 렌더러: Codesign")
+            return cs_make(data)
+        except Exception as e:
+            log(f"Codesign 카드 실패 → 로컬 렌더러로: {type(e).__name__}: {str(e)[:200]}")
+            renderer = "local"
     if renderer == "gamma":
         from gamma_make import make_cards
         log("카드 렌더러: Gamma")
