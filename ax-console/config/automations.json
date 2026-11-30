@@ -186,7 +186,7 @@
       "job": "instacards.weekly",
       "account": "dept",
       "name": "인스타 카드뉴스 발행",
-      "what": "카드 문구 생성 → Gamma 카드 이미지 → 인스타 캐러셀 게시",
+      "what": "카드 문구 생성 → Codesign 카드 이미지(실패 시 로컬 렌더러) → 조교 이메일 발송(인스타 계정 정지, 2026-11-24~)",
       "entry": "dept/insta-cardnews/run_weekly.py",
       "channels": [
         [
