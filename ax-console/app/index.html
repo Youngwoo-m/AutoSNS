@@ -149,7 +149,7 @@ function draw(full=true){
     <div class="m">${esc(a?a.label:t.action||'콘텐츠 자동 발행')} · ${t.schedule?fmt(t.schedule)+' '+RP[t.repeat||'']:'시각 미정'}${t.runs&&t.runs[0]?' · 최근 실행 '+fmt(t.runs[0].at):''}</div></div>
     <span style="display:flex;gap:6px;align-items:start"><span class="st ${t.status}">${ST[t.status]||t.status}</span>${t.status!='running'?`<button class="gbtn" title="여기서 바로 고치기" onclick="event.stopPropagation();INL='${t.id}';draw()">✎</button>`:''}</span></div>`}).join(''):'<div class="empty">아직 작업이 없습니다. 오른쪽에서 수행 내용을 입력하세요.</div>';
   const aj=AU.filter(j=>j.channels.some(c=>c[0]==acc&&c[1]==ch));
-  $('tasks').innerHTML+=`<div class="autobox"><h2>자동 작업 (launchd ${aj.length}개)</h2>${aj.length?aj.map(j=>jobHtml(j,acc,ch)).join(''):'<div class="mut">이 채널에 걸린 자동 작업이 없습니다.</div>'}</div>`;
+  $('tasks').innerHTML+=`<div class="autobox"><h2>자동 작업 (Windows 예약 작업 ${aj.length}개)</h2>${aj.length?aj.map(j=>jobHtml(j,acc,ch)).join(''):'<div class="mut">이 채널에 걸린 자동 작업이 없습니다.</div>'}</div>`;
   if(cur){const f=T.find(t=>t.id==cur.id);if(f){cur=f}else{cur=null;full=true}}
   if(full)form();else runs();
 }
@@ -493,7 +493,7 @@ function drawSch(){const L=SC.labels;const chs=[...new Set(SC.rows.map(r=>r.chan
   $('schv').innerHTML=`<div class="card"><div class="filt"><h2 style="margin:0 auto 0 0">앞으로 ${SC.days}일 예약 (${rows.length}건)</h2>
    <select onchange="F.acc=this.value;drawSch()"><option value="">전체 계정</option><option value="dept" ${F.acc=='dept'?'selected':''}>학과</option><option value="personal" ${F.acc=='personal'?'selected':''}>개인</option><option value="common" ${F.acc=='common'?'selected':''}>공통</option></select>
    <select onchange="F.ch=this.value;drawSch()"><option value="">전체 채널</option>${chs.map(c=>`<option value="${c}" ${F.ch==c?'selected':''}>${esc(L[c]||c)}</option>`).join('')}</select>
-   <select onchange="F.src=this.value;drawSch()"><option value="">콘솔+자동</option><option value="console" ${F.src=='console'?'selected':''}>콘솔 예약만</option><option value="launchd" ${F.src=='launchd'?'selected':''}>launchd 자동 작업만</option><option value="codex" ${F.src=='codex'?'selected':''}>Codex 자동화만</option></select>
+   <select onchange="F.src=this.value;drawSch()"><option value="">콘솔+자동</option><option value="console" ${F.src=='console'?'selected':''}>콘솔 예약만</option><option value="task" ${F.src=='task'?'selected':''}>예약 작업만</option><option value="codex" ${F.src=='codex'?'selected':''}>Codex 자동화만</option></select>
    <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" style="width:auto" ${F.hide?'checked':''} onchange="F.hide=this.checked;drawSch()">트리거 점검 숨기기</label></div>
    ${Object.entries(by).map(([d,rs])=>`<div class="day">${d=='시각 없음'?d:d.slice(5).replace('-','/')+' ('+WD[new Date(d+'T00:00').getDay()]+')'}</div><table>${rs.map(r=>`<tr class="${r.source=='console'?'click':''}" ${r.source=='console'?`onclick="openTask('${r.account}','${r.channel}','${r.id}')"`:''}>
     <td style="width:60px">${r.at?r.at.slice(11,16):'—'}</td><td style="width:150px"><span class="acct ${r.account=='personal'?'p':''}"></span>${ACCL[r.account]} · ${esc(L[r.channel]||r.channel)}${r.channels&&r.channels.length>1?` <span class="mut">+${r.channels.length-1}</span>`:''}</td>
@@ -515,22 +515,13 @@ async function schCancel(id){if(!confirm('이 예약을 취소할까요? 작업�
   try{await api(`/api/tasks/${id}/reschedule`,{state:'draft'});T=await api('/api/tasks');loadSch()}catch(e){alert(e.message)}}
 async function schEditJob(job){await tab('auto');setTimeout(()=>{const b=[...document.querySelectorAll('#autov .jbtn button')].find(x=>x.getAttribute('onclick')==`jobEdit('${job}',this)`);if(b){b.scrollIntoView({block:'center'});jobEdit(job,b)}},700)}
 function jobEdit(job,btn){const j=AU.find(x=>x.job==job);const box=btn.closest('.job');const old=box.querySelector('.jedit');if(old){old.remove();return}
-  const rows=(j.sched&&j.sched.length?j.sched:[{time:'09:00',days:[]}]);
-  const rowH=(r,i)=>`<div class="jrow" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0"><input type="time" value="${r.time}" style="width:110px">
-    ${r.day?`<span class="mut">매월 <input type="number" min="1" max="28" value="${r.day}" style="width:60px" class="jday">일</span>`:WD.split('').map((d,k)=>`<label style="margin:0;display:flex;gap:2px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:auto" value="${k}" ${r.days.includes(k)?'checked':''}>${d}</label>`).join('')}
-    <span class="mut" style="font-size:11px">${r.day?'':'(요일을 안 고르면 매일)'}</span><button class="gbtn" onclick="this.parentNode.remove()">빼기</button></div>`;
   const f=document.createElement('div');f.className='jedit card';f.style.cssText='margin:8px 0;padding:10px';
   f.innerHTML=`<label>이름</label><input class="je_name" value="${esc(j.name)}"><label>설명</label><textarea class="je_what" style="min-height:60px">${esc(j.what)}</textarea>
-   <label>실행 시각</label>${j.interval_min?`<div><input type="number" class="je_int" min="5" max="1440" value="${j.interval_min}" style="width:90px"> 분마다</div>`:`<div class="je_rows">${rows.map(rowH).join('')}</div><button class="gbtn je_add">+ 시각 추가</button>`}
+   <label>실행 시각</label><div class="mut">${esc(j.when)} — Windows 예약 작업(${esc((j.tasks||[]).join(', '))}). 시각은 run_dept.py·run_personal.py 의 작업 정의에서 바꿉니다.</div>
    <div class="btns"><button class="pri">저장</button><button>닫기</button></div><div class="msg"></div>`;
   box.appendChild(f);
   const [save,close]=f.querySelectorAll('.btns button');close.onclick=()=>f.remove();
-  const add=f.querySelector('.je_add');if(add)add.onclick=()=>f.querySelector('.je_rows').insertAdjacentHTML('beforeend',rowH({time:'09:00',days:[]}));
   save.onclick=async()=>{const b={name:f.querySelector('.je_name').value,what:f.querySelector('.je_what').value};
-    if(j.interval_min)b.interval_min=f.querySelector('.je_int').value;
-    else b.schedule=[...f.querySelectorAll('.jrow')].map(r=>({time:r.querySelector('input[type=time]').value,days:[...r.querySelectorAll('input[type=checkbox]:checked')].map(c=>+c.value),day:(r.querySelector('.jday')||{}).value||null}));
-    const before=j.when;
-    if(b.schedule&&!confirm(`'${j.name}' 실행 시각을 바꿉니다.\n지금: ${before}\n launchd 설정을 고치고(바꾸기 전 사본은 data/config-history) 바로 다시 적용합니다.`))return;
     try{const r=await api(`/api/automations/${job}/edit`,b);f.querySelector('.msg').style.color='var(--ok)';f.querySelector('.msg').textContent=`저장했습니다 → ${r.job.when}`;setTimeout(loadAuto,900)}
     catch(e){f.querySelector('.msg').style.color='var(--warn)';f.querySelector('.msg').textContent=e.message}}}
 function openTask(a,c,id){acc=a;ch=c;tab('work');cur=T.find(t=>t.id==id)||null;draw()}

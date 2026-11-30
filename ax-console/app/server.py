@@ -120,7 +120,7 @@ def clean(body, old=None):
     return t
 
 
-# ---- 자동 작업 편집: 이름·설명(automations.json), 실행 시각(launchd plist) ----
+# ---- 자동 작업 편집: 이름·설명(automations.json). 실행 시각은 Windows 예약 작업 정의에서 ----
 def _sched_rows(pl):
     """StartCalendarInterval → [{'time':'HH:MM','days':[0..6]|[],'day':N|None}] (요일 비면 매일)."""
     iv = pl.get('StartCalendarInterval')
@@ -152,44 +152,9 @@ def job_edit(job, b):
         tmp.write_text(json.dumps(cat, ensure_ascii=False, indent=2) + '\n')
         tmp.replace(AUTOMATIONS)
     if 'schedule' in b or 'interval_min' in b:
-        f = _job_plist(job)
-        pl = plistlib.loads(f.read_bytes())
-        if 'interval_min' in b and pl.get('StartInterval'):
-            m = int(b['interval_min'])
-            if not 5 <= m <= 1440:
-                raise ValueError('간격은 5~1440분 사이로')
-            pl['StartInterval'] = m * 60
-        elif 'schedule' in b:
-            ivs = []
-            for r in b['schedule']:
-                hm = __import__('re').fullmatch(r'(\d{1,2}):(\d{2})', str(r.get('time', '')).strip())
-                if not hm or int(hm.group(1)) > 23 or int(hm.group(2)) > 59:
-                    raise ValueError(f"시각 형식이 맞지 않습니다: {r.get('time')}")
-                base = {'Hour': int(hm.group(1)), 'Minute': int(hm.group(2))}
-                if r.get('day'):
-                    ivs.append({**base, 'Day': int(r['day'])})
-                elif r.get('days'):
-                    ivs += [{**base, 'Weekday': int(d) % 7} for d in sorted(set(r['days']))]
-                else:
-                    ivs.append(base)
-            if not ivs:
-                raise ValueError('실행 시각을 하나 이상 넣으세요')
-            pl.pop('StartInterval', None)
-            pl['StartCalendarInterval'] = ivs if len(ivs) > 1 else ivs[0]
-        hist = DATA / 'config-history'
-        hist.mkdir(parents=True, exist_ok=True)
-        (hist / f"{f.stem}_{now().strftime('%Y%m%d_%H%M%S')}.plist").write_bytes(f.read_bytes())  # 바꾸기 전 사본
-        f.write_bytes(plistlib.dumps(pl))
-        if subprocess.run(['plutil', '-lint', str(f)], capture_output=True).returncode != 0:
-            raise ValueError('plist 검사 실패 — config-history 의 사본으로 되돌리세요')
-        dom, label = f'gui/{os.getuid()}', f.stem
-        loaded, disabled = _launchd()
-        if label in loaded:                 # 켜져 있던 작업만 새 시각으로 다시 올린다
-            _lc('bootout', f'{dom}/{label}')
-            _lc('bootstrap', dom, str(f))
-        changed.append('schedule')
-        with open(DATA / 'logs' / 'launchd_control.log', 'a') as lf:
-            lf.write(f"{now().isoformat()} edit-schedule {label} → {_when_text(pl)}\n")
+        # 2026-12-01 Windows 전환: 실행 시각은 run_dept.py·run_personal.py·run_reports.py 의 작업 정의가 정하고
+        # register 가 예약 작업을 다시 만든다. 콘솔에서 트리거만 바꾸면 다음 등록 때 되돌아가므로 받지 않는다.
+        raise ValueError('실행 시각은 콘솔에서 바꾸지 않습니다. dept/run_dept.py·personal/run_personal.py 의 작업 정의를 고친 뒤 그 작업만 다시 등록하세요')
     return {'changed': changed, 'job': next(x for x in automations() if x['job'] == job)}
 
 
@@ -492,9 +457,8 @@ def toggle_plugin(pid, on):
     tmp.replace(path)
 
 
-# ---- 예약 목록: 콘솔 예약 + launchd 자동 작업 ----
-import plistlib
-AGENTS = Path.home() / 'Library' / 'LaunchAgents'
+# ---- 예약 목록: 콘솔 예약 + Windows 예약 작업(\AutoSNS\, 2026-12-01 launchd 에서 바꿈) ----
+import wintasks  # noqa: E402  예약 작업을 plist 모양으로 읽는다
 AUTOMATIONS = CONSOLE / 'config' / 'automations.json'
 WD_KO = '일월화수목금토'
 
@@ -506,6 +470,8 @@ def catalog():
 def _when_text(pl):
     if pl.get('StartInterval'):
         return f"{pl['StartInterval'] // 60}분마다"
+    if pl.get('OnceAt'):
+        return '한 번 ' + ', '.join(t.replace('T', ' ')[5:] for t in pl['OnceAt'][:3])
     iv = pl.get('StartCalendarInterval')
     if not iv:
         return '로그인할 때 켜짐' if pl.get('RunAtLoad') else '시각 없음'
@@ -545,40 +511,26 @@ def _last_run(pl):
     return datetime.datetime.fromtimestamp(max(times)).isoformat(timespec='minutes') if times else ''
 
 
-def _launchd():
-    """불러온 작업 {레이블: (pid, 마지막 종료 코드)} 와 disable 된 레이블 집합."""
-    loaded = {}
-    for line in subprocess.run(['launchctl', 'list'], capture_output=True, text=True).stdout.splitlines()[1:]:
-        f = line.split('\t')
-        if len(f) == 3:
-            loaded[f[2]] = (f[0], f[1])
-    pd = subprocess.run(['launchctl', 'print-disabled', f'gui/{os.getuid()}'], capture_output=True, text=True).stdout
-    disabled = set(__import__('re').findall(r'"([^"]+)" => (?:disabled|true)', pd))
-    return loaded, disabled
-
-
 def automations():
-    cat, (loaded, disabled) = catalog(), _launchd()
+    cat, wt = catalog(), wintasks.jobs()
     out, start = [], now()
-    for f in sorted(AGENTS.glob('com.smuds.*.plist')):
-        key = f.stem.replace('com.smuds.', '')
-        try:
-            pl = plistlib.loads(f.read_bytes())
-        except Exception:
-            continue
+    for key, w in sorted(wt.items()):
+        pl = w['pl']
         info = cat.get(key, {'job': key, 'account': 'common', 'name': key, 'what': '분석 전 작업',
                              'channels': [['common', 'maintenance']]})
         iv = pl.get('StartCalendarInterval')
         nxt = _next_times(iv, start, 40) if iv else []
-        if pl.get('StartInterval'):
-            nxt = [start + datetime.timedelta(seconds=pl['StartInterval'])]
-        pid, code = loaded.get(f.stem, ('-', ''))
-        out.append({**info, 'on': f.stem in loaded, 'disabled': f.stem in disabled, 'running': pid != '-',
-                    'exit': code, 'controllable': key in cat and key not in SELF_JOBS,
-                    'live': any(c[0] != 'common' for c in info['channels']), 'when': _when_text(pl), 'last': _last_run(pl),
+        if pl.get('StartInterval') or pl.get('OnceAt'):
+            nxt = [datetime.datetime.fromisoformat(t) for t in w['next']]
+        out.append({**info, 'on': w['on'], 'disabled': w['disabled'], 'running': w['running'],
+                    'exit': w['exit'], 'controllable': key in cat and key not in SELF_JOBS,
+                    'live': any(c[0] != 'common' for c in info['channels']), 'when': _when_text(pl),
+                    'last': max(w['last'], _last_run(pl)),
                     'next': [t.isoformat(timespec='minutes') for t in nxt[:3]],
                     'sched': _sched_rows(pl), 'interval_min': (pl.get('StartInterval') or 0) // 60,
-                    'script': ' '.join(a for a in pl.get('ProgramArguments', ['']) if a != '/bin/bash').replace(str(ROOT) + '/', '')})
+                    'tasks': w['tasks'],
+                    'script': ' '.join(Path(a).name if i == 0 else a for i, a in enumerate(pl.get('ProgramArguments', [''])))
+                              .replace(str(ROOT) + os.sep, '')})
     try:
         out += [{k: v for k, v in j.items() if k != 'times'} for j in codex_jobs()]
     except Exception as e:
@@ -668,24 +620,17 @@ def codex_jobs(days=8):
     return out
 
 
-# ---- launchd 작업 제어: automations.json 에 등록된 작업만, 콘솔 자신은 제외 ----
+# ---- 예약 작업 제어: automations.json 에 등록된 작업만, 콘솔 자신은 제외 ----
 SELF_JOBS = {'axconsole'}
 
 
-def _job_plist(job):
+def _job_task(job):
     if job not in catalog() or job in SELF_JOBS:
         raise ValueError('제어할 수 없는 작업입니다')
-    f = AGENTS / f'com.smuds.{job}.plist'
-    if not f.exists():
-        raise ValueError(f'{f.name} 가 없습니다')
-    return f
-
-
-def _lc(*args, ok=()):
-    p = subprocess.run(['launchctl', *args], capture_output=True, text=True, timeout=30)
-    if p.returncode and p.returncode not in ok:
-        raise ValueError(f"launchctl {args[0]} 실패({p.returncode}): {(p.stderr or p.stdout).strip()[:200]}")
-    return p
+    w = wintasks.jobs().get(job)
+    if not w:
+        raise ValueError(f'Windows 예약 작업(\\AutoSNS\\…{job})이 없습니다')
+    return w
 
 
 def _set_note(job, note):
@@ -704,28 +649,20 @@ def _set_note(job, note):
 
 
 def job_control(job, op, reason=''):
-    f = _job_plist(job)
-    dom, label = f'gui/{os.getuid()}', f'com.smuds.{job}'
-    loaded = label in _launchd()[0]
+    w = _job_task(job)
     if op == 'off':
-        if loaded:
-            _lc('bootout', f'{dom}/{label}')
-        _lc('disable', f'{dom}/{label}')
-        # 콘솔에서 끈 작업은 '일부러 끈 작업' — 이유를 note 로 남겨 장애 감시가 '내려감'으로 잡지 않게(2026-10-19)
+        wintasks.set_enabled(job, False)
+        # 콘솔에서 끈 작업은 '일부러 끈 작업' — 이유를 note 로 남겨 장애 감시가 '꺼짐'으로 잡지 않게(2026-10-19)
         _set_note(job, f"{now():%Y-%m-%d %H:%M} 콘솔에서 끔 — {reason.strip()[:200] or '사유 미기록'}")
     elif op == 'on':
-        _lc('enable', f'{dom}/{label}')
-        if not loaded:
-            _lc('bootstrap', dom, str(f))
+        wintasks.set_enabled(job, True)
         _set_note(job, None)            # 다시 켰으니 끈 이유는 지운다(감시가 다시 이 작업을 본다)
     elif op == 'run':
-        if not loaded:
-            raise ValueError('꺼진 작업입니다. 먼저 켜세요')
-        _lc('kickstart', f'{dom}/{label}')
+        wintasks.run_now(job)
     else:
         raise ValueError('없는 동작입니다')
-    with open(DATA / 'logs' / 'launchd_control.log', 'a') as lf:
-        lf.write(f'{now().isoformat()} {op} {label}' + (f' — {reason.strip()[:200]}' if reason.strip() else '') + '\n')
+    with open(DATA / 'logs' / 'task_control.log', 'a', encoding='utf-8') as lf:
+        lf.write(f"{now().isoformat()} {op} {', '.join(w['tasks'])}" + (f' — {reason.strip()[:200]}' if reason.strip() else '') + '\n')
     return next(j for j in automations() if j['job'] == job)
 
 
@@ -733,14 +670,13 @@ def job_logs(job, lines=60):
     """작업 로그 파일마다 끝부분을 돌려준다(최근에 바뀐 파일 먼저)."""
     if job not in catalog():
         raise ValueError('없는 작업입니다')
-    f = AGENTS / f'com.smuds.{job}.plist'
-    pl = plistlib.loads(f.read_bytes()) if f.exists() else {}
+    pl = wintasks.pl(job)
     out = []
     for path in sorted(_log_files(pl), key=os.path.getmtime, reverse=True)[:4]:
         with open(path, 'rb') as fh:
             fh.seek(max(0, os.path.getsize(path) - 32768))
             tail = fh.read().decode('utf-8', 'replace').splitlines()[-lines:]
-        out.append({'path': path.replace(str(ROOT) + '/', ''), 'size': os.path.getsize(path),
+        out.append({'path': path.replace(str(ROOT) + os.sep, ''), 'size': os.path.getsize(path),
                     'mtime': datetime.datetime.fromtimestamp(os.path.getmtime(path)).isoformat(timespec='minutes'),
                     'tail': '\n'.join(tail)})
     return out
@@ -777,13 +713,14 @@ def schedule_view(days=8):
         if j['account'] == 'common' and not j['next']:
             continue
         base = {'account': j['account'], 'channel': j['channels'][0][1], 'channels': j['channels'], 'title': j['name'],
-                'what': j['when'], 'source': 'codex' if j.get('codex') else 'launchd', 'job': j['job'], 'on': j['on']}
+                'what': j['when'], 'source': 'codex' if j.get('codex') else 'task', 'job': j['job'], 'on': j['on']}
         times = []
         if j.get('codex'):
             times = codex.get(j['job'], [])
         elif j['next'] and '분마다' not in j['when']:
-            iv = plistlib.loads((AGENTS / f"com.smuds.{j['job']}.plist").read_bytes()).get('StartCalendarInterval')
-            times = [t.isoformat(timespec='minutes') for t in _next_times(iv, start, days)]
+            iv = wintasks.pl(j['job']).get('StartCalendarInterval')
+            times = ([t.isoformat(timespec='minutes') for t in _next_times(iv, start, days)] if iv
+                     else [t for t in j['next'] if t <= (start + datetime.timedelta(days=days)).isoformat()])
         if not times and not j.get('codex'):
             rows.append({**base, 'at': ''})
         for t in times:
@@ -1575,7 +1512,7 @@ def incidents_view():
     cat, bs = catalog(), _json(BS_CFG, {}).get('profiles', {})
     for x in items:   # 조치하기 메뉴에 쓸 정보: 다시 실행할 수 있나, 어느 크롬 프로필을 쓰나
         j = cat.get(x['job'], {})
-        x['ctl'] = x['job'] in cat and x['job'] not in SELF_JOBS and (AGENTS / f"com.smuds.{x['job']}.plist").exists()
+        x['ctl'] = x['job'] in cat and x['job'] not in SELF_JOBS and x['job'] in wintasks.jobs()
         x['profiles'] = [{'name': l.split(':', 1)[1], 'mode': bs.get(l.split(':', 1)[1], '')}
                          for l in j.get('locks', []) if l.startswith('profile:')]
     return {'items': items, 'checked': st.get('checked'), 'counts': st.get('last_counts'),
@@ -1613,7 +1550,7 @@ def rule_analysis(x):
     note = catalog().get(x['job'], {}).get('note', '')
     res = None
     if x['kind'] == 'unloaded' or note:
-        res = {'cause': '사용자가 일부러 끈 작업' + (f' — {note}' if note else '(launchd 에서 내려감)'),
+        res = {'cause': '사용자가 일부러 끈 작업' + (f' — {note}' if note else '(예약 작업이 꺼짐)'),
                'confidence': '확실', 'evidence': [note or x.get('signature', '')],
                'fix_steps': ['다시 돌리려면 자동 작업 탭에서 [켜기]'], 'human_needed': False, 'known_issue': 'user-stopped'}
     else:

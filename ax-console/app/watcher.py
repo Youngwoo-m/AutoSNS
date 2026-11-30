@@ -3,7 +3,7 @@
 콘솔 서버가 10분마다 부른다(check()). 보는 신호:
   log       작업 로그의 실패 문구(새로 쓰인 부분만). 글은 나갔고 일부만 빠진 것은 '경고'
   missed    예정 시각 + 40분이 지났는데 로그가 그 뒤로 안 바뀜(작업이 아예 안 돎)
-  unloaded  launchd 에서 사라짐(사용자가 끈 이유 note 가 없을 때만)
+  unloaded  Windows 예약 작업이 꺼짐(사용자가 끈 이유 note 가 없을 때만)
   shot      실패 스크린샷(*fail*, no_*_box …)이 새로 생김
   console   콘솔 예약·자동 발행 작업 실패
   lock      오케스트레이터가 기다리다 건너뜀
@@ -15,17 +15,17 @@ import datetime
 import hashlib
 import json
 import os
-import plistlib
 import re
 import shutil
 import subprocess
 from pathlib import Path
 
+import wintasks
+
 CONSOLE = Path(__file__).resolve().parents[1]
 ROOT = CONSOLE.parent
 DIR = CONSOLE / 'data' / 'incidents'
 STATE = DIR / 'state.json'
-AGENTS = Path.home() / 'Library' / 'LaunchAgents'
 CATALOG = CONSOLE / 'config' / 'automations.json'
 
 FAIL = re.compile(r'실패|오류|Traceback|Error|예외|SystemExit|No space|찾지 못했|로그인 세션이 만료|비밀번호를 묻|이번 회차를 건너뜀|기다려도 .*비지 않|'
@@ -119,10 +119,19 @@ def catalog():
 
 
 def plist(job):
+    """Windows 예약 작업을 launchd plist 모양으로(wintasks.py). 2026-12-01 까지는 LaunchAgents plist 를 읽었다."""
     try:
-        return plistlib.loads((AGENTS / f'com.smuds.{job}.plist').read_bytes())
+        return wintasks.pl(job)
     except Exception:
         return {}
+
+
+def enabled():
+    """켜진(사용 안 함이 아닌) 예약 작업 키. 조회가 실패하면 None — 그때는 꺼짐·놓침을 판단하지 않는다."""
+    try:
+        return {k for k, w in wintasks.jobs().items() if w['on']}
+    except Exception:
+        return None
 
 
 def job_logs(pl, job=None):
@@ -219,12 +228,14 @@ def check_missed(state):
     last = state.get('missed_checked')
     end = now() - datetime.timedelta(minutes=GRACE_MIN)
     start = datetime.datetime.fromisoformat(last) if last else end - datetime.timedelta(hours=24)
-    loaded = subprocess.run(['launchctl', 'list'], capture_output=True, text=True).stdout
+    loaded = enabled()
+    if loaded is None:
+        return 0
     seen = _orch_seen()
     for job, info in catalog().items():
         pl = plist(job)
         iv = pl.get('StartCalendarInterval')
-        if not iv or info.get('note') or info.get('quiet') or f'com.smuds.{job}' not in loaded:
+        if not iv or info.get('note') or info.get('quiet') or job not in loaded:
             continue
         logs = job_logs(pl, job)
         mt = max([os.path.getmtime(f) for f in logs] + [seen.get(job, 0)])
@@ -240,11 +251,14 @@ def check_missed(state):
 
 def check_unloaded():
     found = 0
-    loaded = subprocess.run(['launchctl', 'list'], capture_output=True, text=True).stdout
+    loaded = enabled()
+    if loaded is None:
+        return 0
+    tasks = set(wintasks.jobs())
     for job, info in catalog().items():
-        if (AGENTS / f'com.smuds.{job}.plist').exists() and f'com.smuds.{job}' not in loaded and not info.get('note'):
-            found += record(job, 'unloaded', 'error', 'launchd 에서 내려감',
-                            {'text': '작업이 launchd 에 올라가 있지 않고, 끈 이유(note)도 없음'})
+        if job in tasks and job not in loaded and not info.get('note') and not wintasks.runner_note(job):
+            found += record(job, 'unloaded', 'error', '예약 작업이 꺼짐',
+                            {'text': 'Windows 예약 작업이 모두 사용 안 함이고, 끈 이유(note)도 없음'})
     return found
 
 

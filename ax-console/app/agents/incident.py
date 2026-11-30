@@ -45,10 +45,10 @@ def job_status(job):
     if not info:
         return f'없는 작업: {job}. 목록: {", ".join(watcher.catalog())}'
     pl = watcher.plist(job)
-    loaded = f'com.smuds.{job}' in subprocess.run(['launchctl', 'list'], capture_output=True, text=True).stdout
+    loaded = job in (watcher.enabled() or set())
     logs = watcher.job_logs(pl, job)
     return {'job': job, 'name': info.get('name'), 'what': info.get('what'), 'note': info.get('note', ''),
-            'launchd_loaded': loaded, 'schedule': pl.get('StartCalendarInterval') or pl.get('StartInterval'),
+            'task_enabled': loaded, 'schedule': pl.get('StartCalendarInterval') or pl.get('StartInterval'),
             'script': pl.get('ProgramArguments', [''])[-1], 'locks': info.get('locks', []),
             'logs': [{'path': f, 'modified': __import__('datetime').datetime.fromtimestamp(os.path.getmtime(f)).isoformat(timespec='minutes')} for f in logs]}
 
@@ -147,7 +147,7 @@ def main():
     S = lambda **p: {'type': 'object', 'properties': p, 'required': [k for k in p if k not in ('lines', 'grep', 'folder', 'start', 'query')]}
     st, it = {'type': 'string'}, {'type': 'integer'}
     tools = [
-        Tool('job_status', '작업의 launchd 상태·일정·스크립트·로그 파일·사용자 메모', S(job=st), job_status, max_calls=4),
+        Tool('job_status', '작업의 Windows 예약 작업 상태·일정·스크립트·로그 파일·사용자 메모', S(job=st), job_status, max_calls=4),
         Tool('read_log', '로그 파일 끝부분(기본 40줄, grep 으로 거르기 가능)', S(path=st, lines=it, grep=st), read_log, max_calls=4),
         Tool('process_list', '실행 중 프로세스(명령줄에 pattern 이 든 것)', S(pattern=st), process_list, max_calls=4),
         Tool('account_status', '구글 토큰·네이버·카카오·티스토리·GitHub·Netlify 로그인 상태', S(), account_status, max_calls=2),
