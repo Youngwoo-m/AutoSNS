@@ -84,10 +84,14 @@ def _run_one(edition):
     log(f"----- [{label}] 생성·발행 시작 -----")
     data = generate()
     result = publish(data, dry_run=False)   # 스케줄은 항상 실제 발행
-    # 같은 글을 Blogger(구글 검색 색인용)에도 올린다 — 실패해도 네이버 발행에는 영향 없음
+    # Blogger(구글 검색 색인용)에는 요약 + 네이버 원문 링크만 올린다(2026-11-30 사용자 지정) — 실패해도 네이버 발행에는 영향 없음
     blogger_url = ""
+    naver_url = ""
     try:
         from post_blogger import publish as blogger_publish
+        naver_url = _naver_post_url(data.get("title", ""))
+        data["original_url"] = naver_url
+        data["naver_crosspost"] = True
         br = blogger_publish(data, dry_run=False)
         blogger_url = br.get("url", "")
         log(f"Blogger: {br.get('status')} {blogger_url}")
@@ -96,7 +100,7 @@ def _run_one(edition):
     log(f"----- [{label}] 종료: {result.get('status')} -----")
     try:                        # 카카오톡 발행 알림(실패 무시)
         from kakao_notify import notify
-        naver_url = _naver_post_url(data.get("title", ""))
+        naver_url = naver_url or _naver_post_url(data.get("title", ""))
         notify(f"[SMUDS 발행완료] 네이버 블로그 [{label}]\n{data.get('title','')}\n"
                f"상태: {result.get('status')}"
                + (f"\n+ Blogger: {blogger_url}" if blogger_url else ""),

@@ -108,7 +108,11 @@ Ollama 먼저, `caption`(틱톡 캡션)은 OpenRouter 무료 먼저. 공개 글 
   `blogger_crosspost_personal.py`, `naver_crosspost_personal.py`(네이버 기존 글 갱신 `naver_renew_personal.py` 도 같은 요약). 전문 복사는 `--full` — 사용자 지시가 있을 때만.
 - 기존 글: 블로거 `personal/claude-jobs/summarize_existing_crossposts.py`(백업 `backups/crosspost_summary_20261130/blogger/`, `--restore 글ID`),
   네이버 `personal/claude-jobs/renew_naver_summaries.py`. 결과는 `personal/claude-jobs/state/crosspost_summary_*.jsonl`.
-- 블로거가 원본인 GeoAI 시리즈(geoai_daily·Whitebox)와 학과 네이버 → 학과 Blogger 복사(naverblog.weekly)는 이 결정에 들어가지 않았다.
+- 학과 네이버(studs23) → 학과 Blogger(smuds2026)도 요약 + 네이버 원문 링크다("둘 다 고쳐줘", 2026-11-30): `run_weekly.py` 가 네이버 주소를 RSS 에서
+  찾아 `post_blogger.publish()` 에 넘기고, 못 찾으면 블로거는 건너뛴다(전문 복사 안 함). 블로거가 원본인 학과 공지는 그대로 올린다.
+  기존 글 44편은 `dept/naver-blog-auto/summarize_existing_dept_blogger.py` 로 바꿨다(백업 `backups/crosspost_summary_20261130/dept_blogger/`, 영상이 든 짧은 숏츠 소개 글은 제외).
+- 기술사 숏츠는 학과 유튜브에 다시 올리지 않는다(`jobs/dept-crosspost.md`). GeoAI 숏츠 재업로드는 그대로다.
+- 블로거가 원본인 GeoAI 시리즈(geoai_daily·Whitebox)는 이 결정에 들어가지 않았다.
 
 ## 발행
 

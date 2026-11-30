@@ -127,7 +127,9 @@ def summarize(src, original_url, keep_coupang=False, site_label="티스토리"):
     if is_summary(src):
         raise ValueError("이미 요약된 본문입니다")
     bl = blocks(src)
-    heads = [i for i, (t, _) in enumerate(bl) if t in ("h2", "h3") and t == "h2"]
+    # 소제목 단계: h2 가 있으면 h2, 없으면 h3(학과 네이버 브리핑은 h3 만 쓴다, 2026-11-30)
+    lv = "h2" if any(t == "h2" for t, _ in bl) else "h3"
+    heads = [i for i, (t, _) in enumerate(bl) if t == lv]
     first_h2 = heads[0] if heads else len(bl)
 
     picked = []
@@ -155,14 +157,14 @@ def summarize(src, original_url, keep_coupang=False, site_label="티스토리"):
     i = first_h2
     while i < len(bl):
         tag, frag = bl[i]
-        if tag != "h2":
+        if tag != lv:
             i += 1
             continue
         title = text_of(frag)
         j = i + 1
-        while j < len(bl) and bl[j][0] != "h2":
+        while j < len(bl) and bl[j][0] != lv:
             j += 1
-        if _is_problem(title):
+        if _is_problem(title) or (lv == "h3" and "요약" in title):
             picked.append(frag)
             for t2, f2 in bl[i + 1:j]:
                 if t2 == "#text" or (_is_coupang(f2) and not keep_coupang):
@@ -179,7 +181,7 @@ def summarize(src, original_url, keep_coupang=False, site_label="티스토리"):
         for k in heads:
             sec, n = [], 0
             for t2, f2 in bl[k + 1:]:
-                if t2 == "h2":
+                if t2 == lv:
                     break
                 t = text_of(f2)
                 if t2 in ("p", "blockquote", "ul", "ol") and t and not _is_coupang(f2):

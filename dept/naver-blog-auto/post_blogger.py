@@ -176,10 +176,24 @@ def publish(data, dry_run=False, cfg=None):
     if not dry_run and "photo_html" not in data:  # Blogger 글에만 — 네이버 글은 이미 나갔다
         from blog_photo import photo_html
         data["photo_html"] = photo_html(title, data.get("summary", ""), cfg)
+    content = build_html(data, cfg)
+    # 2026-11-30 사용자 지정: 네이버(studs23)가 원본, 학과 Blogger 는 요약 + 네이버 원문 링크(같은 본문 두 곳 → 색인 탈락)
+    if data.get("original_url"):
+        import sys
+        _root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+        if _root not in sys.path:
+            sys.path.insert(0, _root)
+        from shared.crosspost_summary import summarize
+        from follow_box import follow_box_html
+        content = (summarize(content, data["original_url"], keep_coupang=False, site_label="네이버 블로그")
+                   + "\n" + follow_box_html(cfg, "blogger"))
+    elif data.get("naver_crosspost"):          # run_weekly 의 네이버 교차 글만. 블로거가 원본인 공지 등은 그대로 올린다
+        log("Blogger: 네이버 원문 주소가 없어 건너뜀(전문 복사 안 함)")
+        return {"status": "no_original_url"}
     body = {
         "kind": "blogger#post",
         "title": title,
-        "content": build_html(data, cfg),
+        "content": content,
         # 라벨(=태그)은 Blogger 검색·분류에 쓰인다. 지역 태그가 항상 포함되도록 앞에 둔다.
         # 라벨 = Blogger 의 카테고리. 기본값(max_labels=1)이면 대표 카테고리 하나만 단다
         # — 사이드바 라벨 위젯을 카테고리 메뉴로 쓰기 위해서다. 주제어를 섞으면 가나다순

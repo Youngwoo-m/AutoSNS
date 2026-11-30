@@ -6,12 +6,12 @@
 
 | 원본 작업 | 어디서 찾나 | 학과 Blogger | 학과 유튜브 |
 |---|---|---|---|
-| survey-daily · civil-daily · building-daily · safety-daily | `state/<작업>.jsonl` 의 오늘 `status: "published"` 줄(urls) | 요약 글 1편 | 그날 숏츠가 있으면 재업로드 |
-| survey-shorts | `state/survey-shorts.jsonl` 의 오늘 줄(video_id, related_blog_url) | — | 재업로드 |
+| survey-daily · civil-daily · building-daily · safety-daily | `state/<작업>.jsonl` 의 오늘 `status: "published"` 줄(urls) | 요약 글 1편 | — (2026-11-30 중단, 아래 참고) |
 | geoai.daily · geoai.evening (geoai_daily.py, 상태 파일 없음) | `published_history.py --channel blogger-personal,youtube-personal --days 1` | 요약 글 1편 | 그날 GeoAI 숏츠가 있으면 재업로드 |
 | safekorea | `state/safekorea.jsonl` 의 오늘 줄(티스토리 URL) | 요약 글 1편 | — (영상 소개 글이라 영상 없음) |
 
 - `friend`·`nordic`·`engineer-backlog-recovery` 는 대상이 아니다.
+- **기술사 숏츠는 학과 유튜브에 다시 올리지 않는다(2026-11-30 사용자 지정: "둘 다 고쳐줘").** 학과 채널의 기술사 숏츠 25편은 조회수 중앙값 87회로 학과 채널 최저였고, 같은 영상이 개인 채널에서는 3~4배 많이 봤다(예: 숏크리트 292회 대 1,047회). 같은 영상이 두 채널에서 경쟁하지 않게 개인 채널에만 둔다. survey-shorts 와 하루 한 문제 숏츠가 대상이다. 학과 Blogger 요약 글은 그대로 올린다. GeoAI 숏츠 재업로드는 그대로 둔다.
 - 개인 원본 URL 이 공개 접근(200)되는 것만 싣는다. 열리지 않으면 그 건은 건너뛰고 상태에 남긴다.
 - 원본이 아직 공개 전(예약)이거나 오늘 원본 작업이 실패했으면 싣지 않는다 — 과거 글을 소급해서 싣지 않는다(실패 재시도는 아래 '다시 할 때'만).
 
