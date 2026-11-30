@@ -95,10 +95,28 @@ def _safe(res):
 
 
 def _alive(pid):
+    # Windows 에서 os.kill(pid, 0) 은 '살아 있나' 확인이 아니라 CTRL_C_EVENT 를 보낸다(signal 0 == CTRL_C_EVENT).
+    # 콘솔 없는 예약 작업(pythonw)에서는 같은 숨은 콘솔의 자기 자신과 자식이 Ctrl+C 를 받아 종료됐다
+    # (2026-11-29 dept.innertron.blog2, 종료 코드 0xC000013A). 그래서 Windows 는 OpenProcess 로 확인한다.
     try:
-        os.kill(int(pid), 0)
+        pid = int(pid)
+    except (ValueError, TypeError):
+        return False
+    if os.name == 'nt':
+        import ctypes
+        k32 = ctypes.windll.kernel32
+        h = k32.OpenProcess(0x1000, False, pid)   # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return ctypes.GetLastError() == 5     # 권한 없음 = 프로세스는 있음
+        try:
+            code = ctypes.c_ulong()
+            return bool(k32.GetExitCodeProcess(h, ctypes.byref(code))) and code.value == 259  # STILL_ACTIVE
+        finally:
+            k32.CloseHandle(h)
+    try:
+        os.kill(pid, 0)
         return True
-    except (OSError, ValueError, TypeError):
+    except OSError:
         return False
 
 
