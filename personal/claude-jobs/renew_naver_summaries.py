@@ -72,7 +72,8 @@ def main():
     if a.limit:
         todo = todo[:a.limit]
     ok = bad = 0
-    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    # PYTHONUTF8: 윈도 기본 cp949 로 줄표(—)를 못 써 실패한 적이 있다(2026-11-30, 11-09·11-10 티스토리 발행도 같은 오류)
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
     for k, v in todo:
         res = {}
         for attempt in (1, 2):
