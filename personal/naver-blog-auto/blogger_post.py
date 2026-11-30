@@ -32,10 +32,19 @@ def main():
     g.add_argument("--dry", action="store_true")
     g.add_argument("--go", action="store_true")
     ap.add_argument("--job", default="claude")
+    ap.add_argument("--original-url", default="", help="티스토리 원문 주소(없으면 티스토리 RSS 에서 같은 제목을 찾음)")
+    ap.add_argument("--full", action="store_true", help="요약 대신 본문 전체(2026-11-30 이전 방식, 사용자 지시가 있을 때만)")
     a = ap.parse_args()
     if os.environ.get("AX_DRY") == "1":
         a.go = False
     body = open(a.html, encoding="utf-8").read()
+    # 2026-11-30 사용자 지정: 티스토리가 원본, 블로거는 요약 + 원문 링크
+    if not a.full:
+        from shared.crosspost_summary import summarize_local
+        try:
+            body, _ = summarize_local(body, a.title, a.original_url)
+        except Exception as e:
+            return out("error", message=f"요약 실패: {e}")
     if re.search(r'(src|href)="(?!https?://)[^"#]', body):
         return out("error", message="본문에 http(s) 가 아닌 그림·링크 주소가 있습니다 — 공개 https 주소로 바꾸세요")
     labels = [x.strip() for x in a.labels.split(",") if x.strip()]

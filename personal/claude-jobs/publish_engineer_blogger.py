@@ -103,6 +103,8 @@ def main():
     parser.add_argument("--title", required=True)
     parser.add_argument("--labels", default="")
     parser.add_argument("--recovery-approval", help="2026-10-31 승인된 건축·안전 1·2일차 네 편의 제목·원고 해시 파일")
+    parser.add_argument("--original-url", default="", help="티스토리 원문 주소(없으면 티스토리 RSS 에서 같은 제목을 찾음)")
+    parser.add_argument("--full", action="store_true", help="요약 대신 본문 전체(2026-11-30 이전 방식, 사용자 지시가 있을 때만)")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry", action="store_true")
     mode.add_argument("--go", action="store_true")
@@ -124,6 +126,10 @@ def main():
     if hasattr(time, "tzset"):
         time.tzset()
     body = Path(args.html).read_text(encoding="utf-8")
+    # 2026-11-30 사용자 지정: 티스토리가 원본, 블로거는 요약 + 원문 링크. 복구 예외(원고 해시 대조)는 원본 그대로 둔다
+    if not args.full and not args.recovery_approval:
+        from shared.crosspost_summary import summarize_local
+        body, _ = summarize_local(body, args.title, args.original_url)
     if re.search(r'(src|href)="(?!https?://)[^"#]', body):
         raise ValueError("Blogger 원고에는 공개 HTTP(S) 주소만 사용해야 합니다")
     cfg = deepcopy(gb.load_config())

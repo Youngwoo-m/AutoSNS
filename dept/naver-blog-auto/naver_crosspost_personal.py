@@ -72,7 +72,7 @@ def category_for(job):
     return "게시판"
 
 
-def build_data(url, workdir, category, tags_arg):
+def build_data(url, workdir, category, tags_arg, summary=True):
     page = get(url)
     m = re.search(r'<meta property="og:title" content="([^"]+)"', page)
     title = html.unescape(m.group(1)) if m else ""
@@ -88,9 +88,15 @@ def build_data(url, workdir, category, tags_arg):
         else:
             m = re.search(r'<div class="box-tag">(.*?)</div>', page, re.S)
             tags = [html.unescape(t).strip() for t in re.findall(r'rel="tag">([^<]+)<', m.group(1))] if m else []
+    # 2026-11-30 사용자 지정: 티스토리가 원본, 네이버는 요약 + 원문 링크(naver_renew_personal.py 로 기존 글도 같은 요약으로 바꾼다)
+    body = re.sub(r"<p[^>]*>\s*(?:#[^\s<#]+\s*)+</p>", "", body)
+    if summary:
+        from shared.crosspost_summary import summarize
+        body = summarize(body, url, keep_coupang=False)
     import naver_paste
     pk = naver_paste.prep(body, workdir)
-    pk["html"] += f'<p>티스토리 원문: <a href="{html.escape(url)}">{html.escape(url)}</a></p>'
+    if not summary:
+        pk["html"] += f'<p>티스토리 원문: <a href="{html.escape(url)}">{html.escape(url)}</a></p>'
     return {
         "title": title,
         "category": category,
@@ -127,12 +133,14 @@ def main():
     g.add_argument("--go", action="store_true")
     ap.add_argument("--allow-duplicate", action="store_true")
     ap.add_argument("--job", default="claude")
+    ap.add_argument("--full", action="store_true", help="요약 대신 본문 전체를 옮긴다(2026-11-30 이전 방식, 사용자 지시가 있을 때만)")
     args = ap.parse_args()
     if os.environ.get("AX_DRY") == "1" and args.go:
         args.go, args.dry = False, True
     try:
         workdir = os.path.join(HERE, "logs", f"crosspost_{time.strftime('%Y%m%d_%H%M%S')}")
-        data = build_data(args.tistory_url, workdir, args.category or category_for(args.job), args.tags)
+        data = build_data(args.tistory_url, workdir, args.category or category_for(args.job), args.tags,
+                          summary=not args.full)
     except Exception as e:
         return out("error", message=f"{type(e).__name__}: {e}")
     print(f"제목: {data['title']} | 원문 구성 {data['paste']['expect']} | 태그 {data['tags']}", file=sys.stderr)

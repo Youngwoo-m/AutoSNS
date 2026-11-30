@@ -179,6 +179,23 @@ def build(rows, channel, profile, warn, today, since="2026-03-01"):
             [f"{r['views']:,}", f'<a href="{r["url"]}" style="color:#1C1D1F">{r["title"][:52]}</a>']
             for r in sorted(ytw, key=lambda x: -x["views"])[:5]], ["right", "left"]))
 
+    # 유튜브 유입 경로·검색어(2026-11-30 추가, collect_youtube.collect_traffic)
+    tr = (load_part("youtube") or {}).get("traffic") or {}
+    for ch, label in (("dept", "학과 유튜브"), ("geoai", "개인 GeoAI 유튜브")):
+        d = tr.get(ch) or {}
+        src = d.get("sources") or []
+        if not src:
+            continue
+        tot = sum(v for _, v in src) or 1
+        per = tr.get("period", {})
+        H.append(f'<h2 style="font-size:15px;margin:22px 0 0">{label} 유입 경로 '
+                 f'<span style="font-weight:400;color:#666">({per.get("start", "")}~{per.get("end", "")})</span></h2>')
+        H.append(_table(["경로", "조회", "비율"], [[k, f"{v:,}", f"{v * 100 / tot:.0f}%"] for k, v in src[:5]],
+                        ["left", "right", "right"]))
+        if d.get("search_terms"):
+            H.append('<p style="margin:6px 0;font-size:13px">유튜브 검색어: '
+                     + ", ".join(f"{k}({v})" for k, v in d["search_terms"][:5]) + "</p>")
+
     # 네이버 블로그·스레드 조회(누적). 공개 화면에 없어 주인 통계에서 따로 모은다
     # (collect_naver_stats.py, collect_threads.py — 2026-09-29 추가). 조회는 올린 뒤
     # 며칠에 걸쳐 붙으므로 최근 30일 글을 누적 조회순으로 보여 준다.
@@ -201,10 +218,15 @@ def build(rows, channel, profile, warn, today, since="2026-03-01"):
         per = gsc.get("period", {})
         H.append('<h2 style="font-size:15px;margin:22px 0 0">구글 검색 유입 '
                  f'<span style="font-weight:400;color:#666">({per.get("start","")}~{per.get("end","")}, '
-                 'Blogger)</span></h2>')
+                 '블로그·홈페이지)</span></h2>')
         t = gsc.get("totals", {})
         H.append(f'<p style="margin:6px 0">클릭 {t.get("clicks",0):.0f} · '
                  f'노출 {t.get("impressions",0):.0f}</p>')
+        # 사이트별 노출·클릭 — 2026-11-30 티스토리 원본·블로거 요약 전환 뒤 블로그스팟 색인 회복을 본다
+        if gsc.get("per_site"):
+            H.append(_table(["사이트", "노출", "클릭"], [
+                [s["site"].split("//")[-1].rstrip("/"), f'{s.get("impressions", 0):,.0f}', f'{s.get("clicks", 0):,.0f}']
+                for s in sorted(gsc["per_site"], key=lambda s: -s.get("impressions", 0))], ["left", "right", "right"]))
         if not gsc.get("items"):
             H.append('<p style="margin:6px 0;font-size:13px;color:#666">노출이 적어 검색어는 '
                      '구글이 공개하지 않았습니다.</p>')

@@ -153,6 +153,38 @@ def collect():
     }
 
 
+TRAFFIC_LABEL = {"SHORTS": "숏츠 피드", "YT_SEARCH": "유튜브 검색", "YT_CHANNEL": "채널 페이지",
+                 "YT_OTHER_PAGE": "기타 유튜브 화면", "SUBSCRIBER": "구독 피드", "EXT_URL": "외부 링크(블로그 등)",
+                 "RELATED_VIDEO": "추천 영상", "NOTIFICATION": "알림", "PLAYLIST": "재생목록",
+                 "NO_LINK_OTHER": "직접·기타", "HASHTAGS": "해시태그"}
+
+
+def collect_traffic(days=28):
+    """두 채널의 최근 유입 경로·유튜브 검색어(YouTube Analytics, 읽기 전용, 2026-11-30 추가).
+
+    조회수가 어디서 오는지(숏츠 피드·검색·블로그 링크) 매주 보려고 넣었다. 토큰은 retention_report 와 같이 읽기만 한다."""
+    import datetime as _dt
+    from analytics import retention_report as rr
+    end = _dt.date.today()
+    start = end - _dt.timedelta(days=days)
+    out = {"period": {"start": str(start), "end": str(end)}}
+    for ch in ("dept", "geoai"):
+        try:
+            ya = build("youtubeAnalytics", "v2", credentials=rr._creds(rr.TOKENS[ch]), cache_discovery=False)
+
+            def q(**kw):
+                return ya.reports().query(ids="channel==MINE", startDate=str(start), endDate=str(end),
+                                          **kw).execute().get("rows", [])
+            src = sorted(q(metrics="views", dimensions="insightTrafficSourceType"), key=lambda r: -r[1])
+            terms = q(metrics="views", dimensions="insightTrafficSourceDetail",
+                      filters="insightTrafficSourceType==YT_SEARCH", sort="-views", maxResults=10)
+            out[ch] = {"sources": [[TRAFFIC_LABEL.get(k, k), int(v)] for k, v in src],
+                       "search_terms": [[k, int(v)] for k, v in terms]}
+        except Exception as e:      # 유입 경로는 보조 지표 — 실패해도 목록 수집은 그대로 간다
+            out[ch] = {"error": f"{type(e).__name__}: {str(e)[:120]}"}
+    return out
+
+
 if __name__ == "__main__":
     try:
         data = collect()
@@ -162,4 +194,10 @@ if __name__ == "__main__":
         log(f"유튜브 Data API 실패({reason}) — 할당량을 쓰지 않는 RSS 로 대체한다")
         data = collect_via_rss()
         log(f"RSS 수집: 영상 {len(data['items'])}편 (길이·조회수는 직전 값)")
+    try:
+        data["traffic"] = collect_traffic()
+        log("유튜브 유입 경로: " + ", ".join(
+            f"{k} {v.get('sources', [['?', 0]])[0][0]}" for k, v in data["traffic"].items() if k != "period"))
+    except Exception as e:
+        log(f"유튜브 유입 경로 수집 실패({type(e).__name__}) — 보고서에서 그 표만 빠진다")
     save_part("youtube", data)

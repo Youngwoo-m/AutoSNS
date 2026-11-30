@@ -97,6 +97,19 @@ Ollama 먼저, `caption`(틱톡 캡션)은 OpenRouter 무료 먼저. 공개 글 
 하루 1편 검사도 이 시리즈 글(english_state.json)만 센다. 주제를 더할 때는 블로그 제목과 먼저 대조한다.
 시험: `--dry`(english/drafts/ 에 저장), 목록: `--plan`. 한국어 윤문 단계는 영어 글에 적용하지 않는다. 홈페이지 영어판은 `personal/geoai-site/en/`.
 
+## 교차 게시는 티스토리 원본 + 요약 (2026-11-30 사용자 지정)
+
+"티스토리를 원본으로 놓고, 네이버, 블로거를 요약으로 넣겠습니다. 기존 글도 수정해주세요."
+같은 본문을 티스토리·개인 Blogger(geoaina)·개인 네이버(safeworking)에 그대로 올리자 구글이 티스토리만 색인하고
+블로그스팟 글과 홈페이지까지 '크롤링됨 - 색인 생성 안 됨'으로 뺐다(서치콘솔 URL 검사, 11월 노출 geoaina 6회·티스토리 987회).
+- 티스토리(na-geoai)에 먼저 전문을 올리고, 블로거·네이버에는 `common/shared/crosspost_summary.py` 의 `summarize()` 요약만 싣는다.
+  요약은 원문 블록(배너·도입 문단·'문제' 절)을 그대로 고르고 소제목 목록과 티스토리 원문 링크 상자를 붙인다. 새 사실을 짓지 않는다.
+- 발행기가 기본으로 요약한다: `blogger_post.py`·`publish_engineer_blogger.py`(로컬 원고 — 원문 주소는 `--original-url`, 없으면 티스토리 RSS 에서 같은 제목),
+  `blogger_crosspost_personal.py`, `naver_crosspost_personal.py`(네이버 기존 글 갱신 `naver_renew_personal.py` 도 같은 요약). 전문 복사는 `--full` — 사용자 지시가 있을 때만.
+- 기존 글: 블로거 `personal/claude-jobs/summarize_existing_crossposts.py`(백업 `backups/crosspost_summary_20261130/blogger/`, `--restore 글ID`),
+  네이버 `personal/claude-jobs/renew_naver_summaries.py`. 결과는 `personal/claude-jobs/state/crosspost_summary_*.jsonl`.
+- 블로거가 원본인 GeoAI 시리즈(geoai_daily·Whitebox)와 학과 네이버 → 학과 Blogger 복사(naverblog.weekly)는 이 결정에 들어가지 않았다.
+
 ## 발행
 
 글·영상 발행 절차는 `.claude/skills/sns-publish-post` 를 따른다.

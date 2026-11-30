@@ -70,7 +70,7 @@ def _safe_name(name):
     return base[:60] + ext.lower()
 
 
-def build(url, workdir, upload):
+def build(url, workdir, upload, summary=True):
     """티스토리 글 → (제목, 정리한 본문, 라벨, 고정 라벨, 발행 시각, 자료 수)."""
     page = get(url)
     no = url.rstrip("/").split("/")[-1]
@@ -95,6 +95,11 @@ def build(url, workdir, upload):
         tm = re.search(r'<div class="box-tag">(.*?)</div>', page, re.S)
         tags = [html.unescape(t).strip() for t in re.findall(r'rel="tag">([^<]+)<', tm.group(1))] if tm else []
     body = re.sub(r"<p[^>]*>\s*(?:#[^\s<#]+\s*)+</p>", "", body)
+    # 2026-11-30 사용자 지정: 티스토리가 원본, 블로거는 요약 + 원문 링크(같은 본문을 두 곳에 두자 블로그스팟이 색인에서 빠짐).
+    # 그림을 올리기 전에 줄여서 요약에 남는 그림만 올린다.
+    if summary:
+        from shared.crosspost_summary import summarize
+        body = summarize(body, url, keep_coupang=True)
 
     counts = {"image": 0, "file": 0}
 
@@ -146,8 +151,9 @@ def build(url, workdir, upload):
         ext = os.path.splitext(urllib.parse.urlparse(html.unescape(src)).path)[1].lower() or ".png"
         body = body.replace(src, html.escape(put(html.unescape(src), f"img{counts['image']:02d}{ext}")))
     body = re.sub(r'\s(?:onerror|srcset|data-[\w-]+)="[^"]*"', "", body)
-    body = body.strip() + (f'<hr><p>이 글은 티스토리에 먼저 올린 글입니다. 원문: '
-                           f'<a href="{html.escape(url)}" target="_blank" rel="noopener">{html.escape(url)}</a></p>')
+    if not summary:
+        body = body.strip() + (f'<hr><p>이 글은 티스토리에 먼저 올린 글입니다. 원문: '
+                               f'<a href="{html.escape(url)}" target="_blank" rel="noopener">{html.escape(url)}</a></p>')
     return {"title": title, "body": body, "tags": tags, "category": cats[1] if len(cats) > 1 else (cats[0] if cats else ""),
             "published": published, "counts": counts}
 
@@ -159,6 +165,7 @@ def main():
     g.add_argument("--dry", action="store_true")
     g.add_argument("--go", action="store_true")
     ap.add_argument("--job", default="claude")
+    ap.add_argument("--full", action="store_true", help="요약 대신 본문 전체를 옮긴다(2026-11-30 이전 방식, 사용자 지시가 있을 때만)")
     a = ap.parse_args()
     if os.environ.get("AX_DRY") == "1":
         a.go = False
@@ -176,7 +183,7 @@ def main():
             t = build(a.tistory_url, workdir, upload=False)["title"]
             if t.strip() in gb.posted_titles(gb.service(), gb.blog_id(), pages=8):
                 return out("duplicate", message="같은 제목 글이 이미 있습니다")
-        d = build(a.tistory_url, workdir, upload=a.go)
+        d = build(a.tistory_url, workdir, upload=a.go, summary=not a.full)
     except Exception as e:
         return out("error", message=f"{type(e).__name__}: {str(e)[:300]}")
     if re.search(r'(src|href)="(?!https?://)[^"#]', d["body"]):
