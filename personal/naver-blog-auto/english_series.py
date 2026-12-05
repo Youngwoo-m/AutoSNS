@@ -243,8 +243,13 @@ def check(data):
         problems.append(f"{words} words")
     if re.search(r"<h1|<img|style=", body, re.I):
         problems.append("forbidden tag or inline style")
-    if re.search(r"\d+(\.\d+)?\s?%|\bpercent\b|according to (a|one) (study|survey|report)", body, re.I):
-        problems.append("looks like a statistic or unnamed study")
+    text = re.sub(r"<[^>]+>", " ", body)
+    hits = [text[max(0, m.start() - 40):m.end() + 20].strip() for m in
+            re.finditer(r"\d+(\.\d+)?\s?%|\bpercent\b|according to (a|one) (study|survey|report)", text, re.I)]
+    if hits:
+        # 2026-12-05: 어느 문구가 걸렸는지 알려 줘야 다시 쓸 때 고친다(100년 빈도 홍수 '1%' 정의로 3회 연속 실패)
+        problems.append("looks like a statistic or unnamed study - rewrite without '%' or 'percent' "
+                        "(e.g. 'a 1-in-100 chance each year'): " + " | ".join(f'"{h}"' for h in hits[:5]))
     if not data.get("description"):
         problems.append("no description")
     return problems, words
