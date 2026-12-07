@@ -233,6 +233,22 @@ def fetch_news():
                 log(f"구독채널 이슈 검색어 추가: {', '.join(extra)}")
         except Exception as e:
             log(f"구독채널 키워드 건너뜀({type(e).__name__})")
+    # 트렌드 소재(config.news.trends.enabled=true): 지금 급등한 재난 용어를 검색어에 더하고,
+    # 같은 순위 기사끼리는 트렌드 용어가 든 쪽을 앞에 둔다(순위 규칙은 그대로, 동점 처리만). 2026-12-08
+    trend_terms = []
+    tcfg = cfg.get("trends", {})
+    if tcfg.get("enabled", False):
+        try:
+            from shared.trend_sources import collect_trends
+            ns0 = cfg.get("naver_search", {})
+            tr = collect_trends(tcfg, (ns0.get("client_id"), ns0.get("client_secret")),
+                                relevant=lambda t: is_disaster_relevant(t))
+            trend_terms = tr["terms"]
+            if trend_terms:
+                queries = list(dict.fromkeys(queries + trend_terms))
+                log(f"트렌드 용어 추가: {', '.join(trend_terms)}")
+        except Exception as e:
+            log(f"트렌드 수집 건너뜀({type(e).__name__})")
     within = cfg.get("within_days", 7)
     max_items = cfg.get("max_items", 8)
     block_sources = _active_blocks(cfg)
@@ -372,6 +388,12 @@ def fetch_news():
     before_dedup = len(results)
     results = _dedup_similar(results, dedup_similarity)
     merged = before_dedup - len(results)
+    def _trend(x):
+        if not trend_terms:
+            return 0
+        t = x.get("title", "")
+        return sum(1 for w in trend_terms if w and w in t)
+
     if region_priority:
         rel_extra = cfg.get("relevance_extra", [])
         strict = cfg.get("relevance_strict", False)   # 행사·홍보·문화재 기사 거르기(keyword_terms 엄격 모드)
@@ -381,11 +403,11 @@ def fetch_news():
 
             def _key(x):
                 r = _select_rank(x, region_priority, region_exclude, rel_extra, strict)
-                return (r > n_reg, is_admin_news(x.get("title", "")), r)
+                return (r > n_reg, is_admin_news(x.get("title", "")), r, -_trend(x))
             results.sort(key=_key)
             log(f"사건·위험 기사 먼저(행정 기사 {sum(is_admin_news(x.get('title', '')) for x in results)}건 뒤로)")
         else:
-            results.sort(key=lambda x: _select_rank(x, region_priority, region_exclude, rel_extra, strict))
+            results.sort(key=lambda x: (_select_rank(x, region_priority, region_exclude, rel_extra, strict), -_trend(x)))
     results = results[:max_items]
     # Esri 글은 날짜가 조금 지나도 참고 가치가 커서, 최소 N건은 자리를 보장한다
     keep = cfg.get("esri_keep", 2)
