@@ -20,6 +20,13 @@ if not os.path.isdir(CFG.get("root", "")):   # 2026-11-06 Windows: 설정의 옛
     CFG["root"] = os.path.dirname(os.path.realpath(HERE))
 VB = CFG["voicebox"]
 BACKEND = CFG.get("voice_backend", "voicebox")
+# Voicebox 는 밤 10시~새벽 6시에만 쓴다(2026-12-08 사용자 지정). 그 밖이면 edge-tts 로 만든다.
+_vh = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))), "common", "shared")
+sys.path.insert(0, _vh)
+from voicebox_hours import in_window as _in_voice_hours, window_text as _voice_hours_text  # noqa: E402
+if BACKEND != "edge" and not _in_voice_hours():
+    print(f"Voicebox 는 {_voice_hours_text()} 에만 씁니다 → edge-tts 로 만듭니다", flush=True)
+    BACKEND = "edge"
 
 
 def speak_edge(text, out):

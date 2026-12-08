@@ -5,6 +5,11 @@
     python common\\shared\\voicebox_win.py restart [이름] 이 도구가 켠 서버를 끄고 다시 켬(음성 하나가 멈췄을 때, 2026-11-08)
     python common\\shared\\voicebox_win.py status
     python common\\shared\\voicebox_win.py run -- 명령 …  켜고 → 명령 실행 → 끔
+    python common\\shared\\voicebox_win.py guard         이 도구가 켠 서버가 남아 있으면 끔(사용 시간 밖이거나 쓰는 작업이 없을 때, 2026-12-08)
+
+사용 규칙(2026-12-08 사용자 지정): 파이프라인은 밤 10시~새벽 6시에만 Voicebox 를 쓴다(voicebox_hours.py).
+그 밖의 시간에 up/restart 는 서버를 켜지 않고 종료 코드 2 로 돌아간다 — 호출 쪽이 edge-tts 로 넘어간다.
+서버는 필요할 때만 켜고, 쓰고 나면 반드시 끈다(down, 또는 실패해도 남지 않게 guard).
 
 Voicebox 앱(GUI)이 서버를 띄우지 못했을 때도 서버 실행 파일(voicebox-server.exe)을 직접 띄운다.
 데이터(목소리 프로필·생성 기록)는 앱과 같은 폴더(%APPDATA%\\sh.voicebox.app)를 쓰고, 모델은 E:\\MacMini\\VoiceboxModels.
@@ -16,6 +21,11 @@ import subprocess
 import sys
 import time
 import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from voicebox_hours import in_window, window_text  # noqa: E402
+
+OUT_OF_HOURS = 2      # 사용 시간 밖 — 서버를 켜지 않았다
 
 PORT = 17493
 URL = f"http://127.0.0.1:{PORT}"
@@ -53,6 +63,9 @@ def _users():
 
 
 def up(name="manual"):
+    if not in_window():
+        print(f"Voicebox 는 {window_text()} 에만 씁니다. 지금은 켜지 않습니다(edge-tts 로 대체)")
+        return OUT_OF_HOURS
     os.makedirs(USERS, exist_ok=True)
     open(os.path.join(USERS, name), "w").close()
     if alive():
@@ -83,6 +96,9 @@ def up(name="manual"):
 def restart(name="manual"):
     """음성 하나가 끝나지 않고 멈췄을 때(2026-11-08) — 이 도구가 켠 서버만 끄고 다시 켠다.
     멈춘 생성이 그래픽카드 대기열을 붙잡아 다음 요청도 밀리므로 다시 켜야 풀린다. 사람이 연 서버는 건드리지 않는다."""
+    if not in_window():
+        print(f"Voicebox 는 {window_text()} 에만 씁니다. 다시 켜지 않습니다")
+        return OUT_OF_HOURS
     if alive() and not os.path.exists(OURS):
         print("사람이 연 서버라 다시 켜지 않습니다")
         return 1
@@ -118,9 +134,31 @@ def down(name="manual"):
     return 0
 
 
+def guard():
+    """이 도구가 켠 서버가 남아 있으면 끈다 — 사용 시간 밖이거나, 쓰는 작업이 하나도 없을 때(2026-12-08).
+    작업이 도중에 죽어 down 을 못 부른 경우의 마무리용이다. 사람이 연 서버는 건드리지 않는다."""
+    if not os.path.exists(OURS):
+        print("이 도구가 켠 서버가 없습니다")
+        return 0
+    if in_window() and _users():
+        print("사용 시간이고 쓰는 작업이 있어 켜 둡니다:", ", ".join(_users()))
+        return 0
+    with open(OURS, encoding="utf-8") as f:
+        pid = json.load(f)["pid"]
+    subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
+    os.remove(OURS)
+    if os.path.isdir(USERS):
+        for n in os.listdir(USERS):
+            os.remove(os.path.join(USERS, n))
+    print("Voicebox 끔(guard)")
+    return 0
+
+
 def main(argv):
     cmd = argv[0] if argv else "status"
     name = argv[1] if len(argv) > 1 and not argv[1].startswith("-") else "manual"
+    if cmd == "guard":
+        return guard()
     if cmd == "up":
         return up(name)
     if cmd == "down":
@@ -135,8 +173,8 @@ def main(argv):
             return subprocess.call(argv[argv.index("--") + 1:])
         finally:
             down("run-%d" % os.getpid())
-    print(json.dumps({"alive": alive(), "started_by_ax": os.path.exists(OURS), "users": _users() if os.path.isdir(USERS) else []},
-                     ensure_ascii=False))
+    print(json.dumps({"alive": alive(), "started_by_ax": os.path.exists(OURS), "users": _users() if os.path.isdir(USERS) else [],
+                      "hours": window_text(), "in_hours": in_window()}, ensure_ascii=False))
     return 0
 
 

@@ -58,6 +58,18 @@ claude CLI 로 먼저 보낸다(그림은 파일로 넘겨 Read, 도구는 `<too
 없으면 로컬 FLUX 그림·Wan 2.2 영상을 쓴다. 매월 1일 할당이 다시 생기면 저절로 게이트웨이로 돌아간다.
 고정: 환경변수 `AX_DIORAMA_BACKEND=gateway|wan`, 재난숏츠 config `video_backend`.
 
+## Voicebox 사용 시간·서버 (2026-12-08 사용자 지정)
+
+"파이프라인에 보이스박스 사용은 밤 10시부터 새벽 6시까지만 한다." "필요할 때만 서버를 열어." "보이스박스 서버는 실행 후 반드시 닫아주고."
+- **사용 시간:** 파이프라인은 22:00~06:00(이 PC의 한국 시각)에만 Voicebox 를 쓴다. 그 밖의 시각에는 서버를 켜지 않고 edge-tts 로 만든다
+  (영상에 붙는 음성 고지는 edge 쪽 문구 'AI 합성 음성(TTS)' 가 자동으로 따라온다). 시간 판정은 `common/shared/voicebox_hours.py` 한곳에 있다.
+- **필요할 때만 켠다:** 서버는 음성을 만들기 직전에 `voicebox_win.py up <작업>` 으로 켠다. 시간 밖이면 `up`·`restart` 가 켜지 않고 종료 코드 2 로 돌아간다.
+- **끝나면 반드시 끈다:** 호출 쪽은 `finally` 로 `down <작업>` 을 부른다. 작업이 중간에 죽어 서버가 남았을 때는 `voicebox_win.py guard` 가 끈다
+  (사용 시간 밖이거나 쓰는 작업이 없을 때). 사람이 직접 연 서버·앱은 이 규칙이 닫지 않는다.
+- **연결된 곳:** `dept/youtube-shorts-auto/shorts_voice.py`(시간 밖이면 edge 로 전환), `dept/disaster-shorts/tools/voice.py`·`weekly.py`,
+  `personal/geoai-youtube/tiktok_long.py`(시간 밖이면 처음부터 edge 길이로 대본을 쓴다). 새 음성 경로를 만들 때도 같은 규칙을 넣는다.
+- **알아 둘 점:** 틱톡 1분 해설(`tiktok_long`, 매일 21:10)은 사용 시간 밖이라 지금은 edge 음성이 된다. 내 목소리로 만들려면 예약을 22:00 이후로 옮긴다.
+
 ## 글에 수식이 나올 때 (2026-10-23 사용자 지정)
 
 블로거·티스토리·네이버 글에 수식이 있으면 ① 수식은 LaTeX(Manim MathTex)로 써서 이미지로, ② 핵심 식은 Manim 도식 GIF

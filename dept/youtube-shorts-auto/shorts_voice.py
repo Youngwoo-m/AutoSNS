@@ -200,6 +200,13 @@ def main():
         text = spoken(text)
     except Exception:  # noqa: BLE001
         pass
+    # Voicebox 는 밤 10시~새벽 6시에만 쓴다(2026-12-08 사용자 지정, common/shared/voicebox_hours.py). 그 밖이면 edge 로 넘어간다.
+    if a.backend == "voicebox":
+        sys.path.insert(0, os.path.join(ROOT, "common", "shared"))
+        from voicebox_hours import in_window, window_text
+        if not in_window():
+            print(f"Voicebox 는 {window_text()} 에만 씁니다 → edge-tts 로 만듭니다", file=sys.stderr)
+            a.backend = "edge"
     if a.backend == "edge":
         try:
             edge_generate(text, a.out, a.voice, a.rate)
@@ -214,6 +221,8 @@ def main():
         except Exception as e:
             return out("error", message=f"{type(e).__name__}: {str(e)[:300]}")
     started = subprocess.run([*VB_CTL, "up", a.job], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=240)
+    if started.returncode == 2:     # 켜는 사이 사용 시간(밤 10시~새벽 6시)이 끝났다 — edge 로 다시
+        return subprocess.call([sys.executable, os.path.abspath(__file__), *sys.argv[1:], "--backend", "edge"])
     if started.returncode != 0:
         return out("error", message="Voicebox 를 켜지 못했습니다: " + (started.stderr or started.stdout).strip()[-200:])
     try:

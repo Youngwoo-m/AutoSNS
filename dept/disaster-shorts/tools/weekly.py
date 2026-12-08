@@ -126,9 +126,14 @@ def main(check=False):
     if backend == "gateway":
         for tool, args, _ in todo:
             procs.append(subprocess.Popen([PY, tool] + args, cwd=HERE)); time.sleep(3)
-    if CFG.get("voice_backend", "voicebox") != "edge":     # edge-tts 는 Voicebox 를 켜지 않는다(맥 부하)
+    _vh_dir = _AXROOT + "/common/shared"      # Voicebox 는 밤 10시~새벽 6시에만(2026-12-08 사용자 지정) — 그 밖은 voice.py 가 edge-tts 로 만든다
+    if _vh_dir not in sys.path:
+        sys.path.insert(0, _vh_dir)
+    from voicebox_hours import in_window as _in_voice_hours
+    _edge = CFG.get("voice_backend", "voicebox") == "edge" or not _in_voice_hours()
+    if not _edge:     # edge-tts 는 Voicebox 를 켜지 않는다(맥 부하)
         ensure_voicebox()
-    step("나레이션(" + ("edge-tts" if CFG.get("voice_backend") == "edge" else "내 목소리") + ")",
+    step("나레이션(" + ("edge-tts" if _edge else "내 목소리") + ")",
          [sys.executable, "voice.py", "--episode", ep])
     for p in procs:
         if p.wait() != 0:
