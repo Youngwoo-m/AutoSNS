@@ -3,7 +3,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/><meta name="color-scheme" content="light"/><meta name="theme-color" content="#0033a0"/>
 <title>재난안전과 GeoAI | 공간정보·AI로 배우는 재난안전</title>
 <link href="/favicon.ico" rel="icon" sizes="any"/>
 <link href="/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/>
@@ -21,90 +21,90 @@
 <link href="https://geoai-na.web.app/en/" hreflang="x-default" rel="alternate"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
-<style>
-  :root{
-    --bg:#f4f6f9; --card:#fff; --ink:#16212e; --muted:#5b6b7d;
-    --line:#e2e8f0; --brand:#0e5a6b; --brand-deep:#0b1c3a; --accent:#7fd3e0;
-  }
-  @media (prefers-color-scheme:dark){
-    :root:not([data-theme="light"]){
-      --bg:#0d141c; --card:#141d28; --ink:#e8eef5; --muted:#9bb0c4;
-      --line:#233040; --brand:#7fd3e0; --brand-deep:#0b1c3a; --accent:#7fd3e0;
-    }
-  }
-  :root[data-theme="dark"]{
-    --bg:#0d141c; --card:#141d28; --ink:#e8eef5; --muted:#9bb0c4;
-    --line:#233040; --brand:#7fd3e0;
-  }
-  *{box-sizing:border-box}
-  body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font-family:'Noto Sans KR','Apple SD Gothic Neo',system-ui,sans-serif;
-    line-height:1.75; word-break:keep-all;
-  }
-  .wrap{max-width:960px; margin:0 auto; padding:0 16px}
-  a{color:inherit}
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/theme.css"/><style>*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;word-break:keep-all}a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.site-footer .site-nav{display:flex;flex-wrap:wrap;gap:6px 22px;margin-bottom:10px}.site-footer a{overflow-wrap:anywhere}.site-footer p{margin:0}
+.posts{display:block}.post{display:block;text-decoration:none}.post .meta{display:flex;flex-wrap:wrap;gap:0 12px}.post .t{margin:0}
+.subjects{list-style:none;margin:0;padding:0}.subjects a.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;align-items:baseline;text-decoration:none}.subjects .desc{grid-column:1/-1}
+.readiness-links ul,.inline-links,.channels{list-style:none;margin:0;padding:0}.readiness-links li a,.inline-links a{display:block;text-decoration:none}
+.channels>div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:2px 20px}.channels dt,.channels dd{margin:0}
+.course{display:block;text-decoration:none}.course p,.course h3{margin:0}
+@media(max-width:560px){.subjects a.row{grid-template-columns:1fr}.subjects .go{order:3}.subjects .desc{order:2}.channels>div{grid-template-columns:1fr}}
 
-  /* 머리 */
-  header{
-    background:linear-gradient(135deg,#0b1c3a 0%,#123a5e 60%,#0e5a6b 100%);
-    color:#fff; padding:56px 0 48px; text-align:center;
-  }
-  header img{max-width:100%; height:auto; border-radius:14px; display:block; margin:0 auto 26px}
-  header h1{font-size:clamp(28px,6vw,42px); margin:0 0 10px; letter-spacing:-.02em}
-  header p{margin:0; font-size:clamp(10px,2.95vw,18px); opacity:.85; white-space:nowrap}
-  header img.logo{width:96px; height:96px; border-radius:50%; background:#fff; border:3px solid #7fd3e0; margin:0 auto 14px}
-
-  /* 공통 */
-  section{padding:48px 0}
-  h2{font-size:clamp(20px,4.6vw,25px); margin:0 0 6px; letter-spacing:-.01em}
-  .sub{color:var(--muted); margin:0 0 24px; font-size:15px}
-
-  /* 카테고리 */
-  .cats{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-  .cat{
-    background:var(--card); border:1px solid var(--line); border-radius:14px;
-    padding:20px; text-decoration:none; display:block; transition:transform .15s, border-color .15s;
-  }
-  .cat:hover{transform:translateY(-2px); border-color:var(--brand)}
-  .cat .n{font-size:13px; color:var(--brand); font-weight:700; letter-spacing:.04em}
-  .cat h3{margin:6px 0 6px; font-size:18px}
-  .cat p{margin:0; color:var(--muted); font-size:14px; line-height:1.6}
-
-  /* 최신 글 */
-  .posts{display:grid; gap:12px}
-  .post{
-    background:var(--card); border:1px solid var(--line); border-radius:12px;
-    padding:16px 18px; text-decoration:none; display:block;
-  }
-  .post:hover{border-color:var(--brand)}
-  .post .meta{font-size:13px; color:var(--muted)}
-  .post .t{margin:4px 0 0; font-weight:500; font-size:16.5px; line-height:1.5}
-  .tag{
-    display:inline-block; font-size:12px; color:var(--brand);
-    border:1px solid var(--line); border-radius:999px; padding:1px 9px; margin-left:6px;
-    vertical-align:1px;
-  }
-  .state{color:var(--muted); font-size:15px; padding:8px 0}
-
-  /* 링크 */
-  .links{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-  .link{
-    background:var(--card); border:1px solid var(--line); border-radius:12px;
-    padding:16px 18px; text-decoration:none; font-weight:500;
-  }
-  .link:hover{border-color:var(--brand)}
-  .link span{display:block; color:var(--muted); font-weight:400; font-size:13.5px; margin-top:3px}
-
-  .more{display:inline-block; margin-top:18px; color:var(--brand); font-weight:500; text-decoration:none}
-  .more:hover{text-decoration:underline}
-
-  footer{
-    border-top:1px solid var(--line); margin-top:16px; padding:28px 0 44px;
-    color:var(--muted); font-size:14px; text-align:center;
-  }
-  footer a{color:var(--brand)}
+.dash{padding:20px 24px 8px;max-width:1280px}
+.headline{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:15px;font-weight:700;color:#1f2a5c}
+.headline::before{content:"";width:10px;height:10px;border-radius:50%;background:#ffd84d;box-shadow:0 0 0 3px #fff1b8;flex:none}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(12,minmax(0,1fr));margin-bottom:20px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+.box{background:#fff;border:1px solid #e4e7ef;border-radius:6px;box-shadow:0 .75rem 1.5rem rgba(18,38,63,.03);min-width:0;overflow:hidden}
+.box>.in{padding:18px 20px}
+.box h2{margin:0 0 2px;font-size:16px;font-weight:800;letter-spacing:-.03em;color:#1f2a5c}
+.box .sub{margin:0 0 12px;font-size:13px;color:#5d6577}
+/* Welcome 카드 */
+.welcome .band{background:#d9e0fb;padding:18px 20px 36px;position:relative}
+.welcome .band h1{margin:0 0 2px;font-size:20px;font-weight:800;letter-spacing:-.04em;color:#0033a0;line-height:1.35}
+.welcome .band p{margin:0;font-size:13.5px;color:#3b4a86;max-width:22em}
+.welcome .logo{display:block;width:64px;height:64px;border-radius:50%;background:#fff;border:4px solid #fff;margin:-30px 0 0 20px;position:relative;box-shadow:0 2px 8px rgba(18,38,63,.12);overflow:hidden}
+.welcome .logo img{width:100%;height:100%;object-fit:cover;display:block}
+.welcome .in{padding-top:10px}
+.facts{margin:0;padding:0;list-style:none;font-size:13.5px}
+.facts li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #eef0f5;color:#5d6577}
+.facts li b{color:#1a1a1a;font-weight:700;text-align:right}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-block;padding:6px 14px;border-radius:4px;background:#556ee6;color:#fff;font-size:13px;font-weight:700;text-decoration:none}
+.btn:hover{background:#3f56c4;color:#fff}
+.btn.y{background:#ffd84d;color:#1a1a1a}.btn.y:hover{background:#ffe27a;color:#1a1a1a}
+/* 최근 답안 */
+.posts{display:block}
+.post{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:baseline;padding:10px 20px;border-top:1px solid #eef0f5;color:#1a1a1a;text-decoration:none}
+.post:first-child{border-top:1px solid #e4e7ef}
+.post .meta{display:contents}
+.post .meta .tag{grid-column:1;grid-row:1;order:0}
+.post .meta time{grid-column:3;grid-row:1;font-size:12.5px;color:#5d6577;font-variant-numeric:tabular-nums}
+.post .t{grid-column:2;grid-row:1;font-size:14.5px;font-weight:500;line-height:1.5;color:#1a1a1a}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;background:#e3f6ee;color:#17855d;font-size:11.5px;font-weight:700;white-space:nowrap}
+.post:hover{background:#f4f6ff}.post:hover .t{color:#3f56c4}
+/* 링크 타일 */
+.tiles{display:grid;gap:20px;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:20px}
+.tile{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;background:#fff;border:1px solid #e4e7ef;border-radius:6px;box-shadow:0 .75rem 1.5rem rgba(18,38,63,.03);text-decoration:none;color:#1a1a1a}
+.tile small{display:block;font-size:12px;color:#5d6577}
+.tile b{font-size:15px;font-weight:800;letter-spacing:-.03em;line-height:1.3;color:#1f2a5c}
+.tile .ic{flex:none;width:40px;height:40px;border-radius:50%;background:#556ee6;color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+.tile:hover{border-color:#556ee6}.tile:hover .ic{background:#3f56c4}
+.tile.g .ic{background:#34c38f}.tile.a .ic{background:#f1b44c;color:#1a1a1a}
+/* 과목 목록 */
+.subjects{list-style:none;margin:0;padding:0}
+.subjects li{border-top:1px solid #eef0f5}
+.subjects a.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;padding:11px 20px;text-decoration:none;color:#1a1a1a}
+.subjects .name{font-weight:700;font-size:14.5px;color:#1f2a5c}
+.subjects .go{font-size:12px;font-weight:700;color:#3f56c4;white-space:nowrap}
+.subjects .desc{grid-column:1/-1;font-size:13px;color:#5d6577;line-height:1.55}
+.subjects a.row:hover{background:#f4f6ff}
+.course{display:block;text-decoration:none;color:#1a1a1a;padding:14px 20px;background:#eef1fd;border-top:1px solid #e4e7ef}
+.course .kicker{margin:0 0 2px;font-size:12px;color:#5d6577}
+.course h3{margin:0 0 4px;font-size:15.5px;font-weight:800;letter-spacing:-.03em;color:#0033a0;line-height:1.4}
+.course p{margin:0 0 6px;font-size:13px;color:#5d6577}
+.course .go{font-size:12.5px;font-weight:700;color:#3f56c4}
+.readiness-links{border:0;box-shadow:none;border-radius:0;padding:0}
+.readiness-links h3{margin:0;padding:12px 20px 0;font-size:14px;color:#1f2a5c}
+.readiness-links>p{margin:0;padding:0 20px 6px;font-size:12.5px;color:#5d6577}
+.readiness-links ul{list-style:none;margin:0;padding:0}
+.readiness-links li a{display:block;padding:9px 20px;border-top:1px solid #eef0f5;color:#1a1a1a;text-decoration:none;font-size:13.5px;line-height:1.5}
+.readiness-links li a:hover{background:#f4f6ff;color:#3f56c4}
+.editorial-intro{border:0;box-shadow:none;padding:0}
+.editorial-intro h2{margin:0 0 6px;font-size:16px}
+.editorial-intro p{margin:0 0 .7em;font-size:14px;line-height:1.8;color:#2b3345;max-width:60em}
+.editorial-intro p:last-child{margin:0}
+.inline-links{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 4px;margin:0;list-style:none}
+.inline-links a{display:inline-block;padding:6px 12px;border:1px solid #c6d0f7;border-radius:4px;background:#fff;color:#3f56c4;font-size:13px;font-weight:700;text-decoration:none}
+.inline-links a:hover{background:#556ee6;border-color:#556ee6;color:#fff}
+.disclosure{margin:0;padding:6px 20px 16px;font-size:12px;color:#5d6577}
+.channels{margin:0}
+.channels>div{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:2px 12px;padding:10px 20px;border-top:1px solid #eef0f5;font-size:13.5px}
+.channels dt{font-weight:700;color:#1f2a5c;margin:0}.channels dd{margin:0}.channels a{color:#3f56c4}
+@media(max-width:1100px){.c4,.c5,.c6,.c7,.c8{grid-column:span 12}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.dash{padding:14px 14px 4px}.tiles{grid-template-columns:1fr}.post{grid-template-columns:1fr}.post .meta .tag,.post .t,.post .meta time{grid-column:1;grid-row:auto}.channels>div{grid-template-columns:1fr}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -116,181 +116,27 @@
 <script async="" src="https://www.googletagmanager.com/gtag/js?id=G-ZJHFVZ6PP5"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-ZJHFVZ6PP5');</script>
 <script async="" crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9090348634380226"></script>
-<style>.readiness-nav{display:flex;flex-wrap:wrap;gap:10px 18px;max-width:1120px;margin:auto;padding:16px 24px}.readiness-nav a{color:inherit;font-size:16px;font-weight:700;text-decoration:none}.site-footer{max-width:1120px;margin:auto;padding:28px 24px;font-size:16px}.site-footer .site-nav{display:flex;flex-wrap:wrap;gap:10px 18px}.site-footer a{overflow-wrap:anywhere}a:focus-visible{outline:3px solid #08777b;outline-offset:3px}.readiness-links{padding:24px;border:1px solid #cbded4;border-radius:16px;background:#fff}.readiness-links h2{font-size:27px}.readiness-links a{font-size:20px;font-weight:700;color:#08777b}.readiness-links p{font-size:19px;line-height:1.8}.readiness-links ul{padding-left:1.3em}.readiness-links li{margin:12px 0}.editorial-intro{padding:26px;border:1px solid #cbded4;border-radius:16px;background:#fff}.editorial-intro p{font-size:18px;line-height:1.85}.editorial-intro h2{font-size:26px}.editorial-intro a{color:#08777b}.request-privacy{font-size:15px;line-height:1.8;margin:18px 0}.request-privacy a{color:#08777b}</style></head>
-<body><nav aria-label="사이트 메뉴" class="site-nav readiness-nav"><a href="/">홈</a><a href="/ai-education/">AI 교육 교재</a><a href="/ai-education/guides/">학습 해설</a><a href="/about/">사이트 소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/en/" hreflang="en" lang="en">English</a></nav>
-<header>
-<div class="wrap">
-<img alt="재난안전과 GeoAI" src="https://cdn.jsdelivr.net/gh/Youngwoo-m/geoai-assets@main/brand/header_1.jpg"/>
-<img alt="GEOPANDA 로고" class="logo" height="96" src="/geopanda.png" width="96"/>
-<h1>재난안전과 GeoAI</h1>
-<p>공간정보와 인공지능을 재난안전 업무에 쓰는 방법을 쉽게 정리합니다</p>
+</head>
+<body class="has-side">
+<aside class="side"><a class="side-brand" href="/"><img alt="" src="/geopanda.png" width="34" height="34"/>재난안전과 GeoAI</a><details class="side-d" open><summary>메뉴</summary><nav aria-label="사이트 메뉴" class="site-nav readiness-nav"><p class="side-h">학습자료</p><a href="/" aria-current="page">홈</a><a href="/study/">기술사 공부</a><a href="/questions/">측량및지형공간정보 문제</a><a href="/civil-questions/">토목시공 문제</a><a href="/building-questions/">건축시공 문제</a><a href="/safety-questions/">건설안전 문제</a><p class="side-h">AI 교육</p><a href="/ai-education/">AI 교육 교재</a><a href="/ai-education/guides/">학습 해설</a><p class="side-h">생활·연구</p><a href="/dinner/">저녁 룰렛</a><a href="https://smuds-m.github.io/semyung-shuttle/" rel="noopener" target="_blank">통학 길잡이</a><a href="/smu/">연구과제 공고</a><p class="side-h">사이트 정보</p><a href="/about/">사이트 소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용 안내</a><a href="/links/">채널 모음</a><a href="/en/" hreflang="en" lang="en">English</a></nav></details></aside><div class="topstrip"><span><b>재난안전과 GeoAI</b></span></div><script>(function(){var d=document.querySelector(".side-d");if(d&&matchMedia("(max-width:900px)").matches)d.open=false})()</script>
+<main class="dash">
+<p class="headline">공간정보와 인공지능을 재난안전 업무에 쓰는 방법을 쉽게 정리합니다</p>
+<div class="grid">
+<div class="box welcome c4"><div class="band"><h1>재난안전과 GeoAI</h1><p>공간정보와 AI로 배우는 재난안전</p></div><span class="logo"><img alt="GEOPANDA 로고" src="/geopanda.png" width="64" height="64"/></span>
+<div class="in"><ul class="facts"><li>다루는 분야<b>측량·토목시공·건축시공·건설안전</b></li><li>자료<b>기술사 기출 학습자료, AI 실습 교재</b></li><li>운영<b>개인 교육 사이트</b></li></ul>
+<div class="btnrow"><a class="btn y" href="/study/">기술사 학습자료 PDF</a><a class="btn" href="/about/">사이트 소개</a></div></div></div>
+<div class="box c8" id="latest"><div class="in" style="padding-bottom:10px"><h2>최근 정리한 기출 답안</h2><p class="sub" style="margin:0">답안 본문은 티스토리 블로그에 올리고, 이곳에는 과목과 날짜를 모아 둡니다.</p></div><div class="posts" id="home-latest"><a class="post" href="https://na-geoai.tistory.com/470" target="_blank" rel="noopener"><div class="meta"><time datetime="2026-12-10">2026.12.10</time><span class="tag">측량및지형공간정보기술사</span></div><p class="t">광역보정위성항법체계(WADGPS) (2024년 제132회 기출)</p></a><a class="post" href="https://na-geoai.tistory.com/471" target="_blank" rel="noopener"><div class="meta"><time datetime="2026-12-10">2026.12.10</time><span class="tag">토목시공기술사</span></div><p class="t">[토목시공기술사] 어스앵커·그라운드 앵커 초기 긴장력 결정, 정착 손실·릴랙세이션·크리프 반영 | 하루 한 문제 53일차</p></a><a class="post" href="https://na-geoai.tistory.com/472" target="_blank" rel="noopener"><div class="meta"><time datetime="2026-12-10">2026.12.10</time><span class="tag">건축시공기술사</span></div><p class="t">[건축시공기술사] 건설기술진흥법 건설사업관리(CM) 적용대상과 단계별 업무 | 하루 한 문제 36일차</p></a><a class="post" href="https://na-geoai.tistory.com/468" target="_blank" rel="noopener"><div class="meta"><time datetime="2026-12-10">2026.12.10</time><span class="tag">건설안전기술사</span></div><p class="t">[건설안전기술사] 한중콘크리트 양생과 갈탄난로 질식 예방, 산안규칙 작업관리·사고 시 조치 | 하루 한 문제 38일차</p></a><a class="post" href="https://na-geoai.tistory.com/462" target="_blank" rel="noopener"><div class="meta"><time datetime="2026-12-09">2026.12.09</time><span class="tag">측량및지형공간정보기술사</span></div><p class="t">지도투영법을 투영 성질, 투영면의 형태, 투시 시점에 따라 분류하고 특징 설명 (2025년 제137회 기출)</p></a><a class="post" href="https://na-geoai.tistory.com/463" target="_blank" rel="noopener"><div class="meta"><time datetime="2026-12-09">2026.12.09</time><span class="tag">토목시공기술사</span></div><p class="t">[토목시공기술사] 강관말뚝 국부좌굴 원인과 대책, 두부·선단·이음부 시공 유의사항 | 하루 한 문제 52일차</p></a><a class="post" href="https://na-geoai.tistory.com/466" target="_blank" rel="noopener"><div class="meta"><time datetime="2026-12-09">2026.12.09</time><span class="tag">건축시공기술사</span></div><p class="t">[건축시공기술사] 염해·탄산화 노출등급과 콘크리트 피복두께, 내구성 확보 기준 | 하루 한 문제 35일차</p></a><a class="post" href="https://na-geoai.tistory.com/464" target="_blank" rel="noopener"><div class="meta"><time datetime="2026-12-09">2026.12.09</time><span class="tag">건설안전기술사</span></div><p class="t">[건설안전기술사] 임시소방시설 종류와 설치 대상 화재위험작업, 방화포·간이소화장치 기준 정리 | 하루 한 문제 37일차</p></a></div></div>
 </div>
-</header>
-<main class="wrap"><section class="readiness-links"><h2>AI 실습을 이해하는 학습 해설</h2><p>작업 순서와 확인 방법을 설명하는 자체 학습자료임.</p><ul><li><a href="/ai-education/guides/request-and-check/">요청에서 결과 확인까지: AI 실습을 진행하는 방법</a></li><li><a href="/ai-education/guides/agent-tools/">에이전트, 스킬, MCP와 플러그인의 역할을 구분함</a></li><li><a href="/ai-education/guides/game-verification/">게임 실습에서 이동, 충돌과 다시 시작을 확인함</a></li><li><a href="/ai-education/guides/hwpx-report/">HWPX 양식을 보존하며 실습 보고서를 작성함</a></li></ul></section><section id="ai-education"><h2>AI 교육자료</h2><p class="sub">고교 교사와 학생이 따라 하는 30분 AI 활용 실습</p><a class="cat" href="/ai-education/" style="border-color:var(--brand);padding:24px"><div class="n">내용 14장 + 화면 예시 14장</div><h3>핵심 내용과 프롬프트, 화면 예시 보기 →</h3><p>Claude Code와 Codex, Prompt Master, 게임 제작과 HWPX 보고서 작성을 순서대로 살펴봅니다. 프롬프트를 복사하고 관련 화면 예시를 확인할 수 있습니다.</p></a></section><section class="editorial-intro" id="site-introduction"><h2>자료를 읽고 직접 확인하는 학습 공간</h2><p>이 사이트는 공간정보와 AI를 재난안전 분야의 학습과 실무에 연결하는 방법을 정리함. 설명을 읽는 데서 끝내지 않고 입력 자료, 수행 과정과 확인 기준을 함께 살펴볼 수 있도록 구성함.</p><p>AI 교육 교재에서는 생활 속 앱 체험에서 요청 작성, 게임 점검과 보고서 정리로 이어지는 과정을 다룸. 기술사 학습자료는 문제와 학습용 답안, 관련 자료를 연결함. 실제 확인 결과와 학습용 예시를 구분해 읽고, 최신 제도와 제품 기능은 원문 출처에서 다시 확인할 수 있음.</p><p>자료의 작성 방식과 확인 범위는 <a href="/about/">사이트 소개 및 작성 원칙</a>에서, 오류와 출처 관련 문의는 <a href="/contact/">문의 안내</a>에서 확인함.</p></section>
-<section>
-<h2>기술사 시험 · 함께 공부하기</h2>
-<p class="sub">풀고 싶은 문제를 보내고, 모범답안과 따라쓰기 PDF를 확인하세요.</p>
-<a class="cat" href="/study/" style="border-color:var(--brand);padding:24px;margin-bottom:14px">
-<div class="n">과목별 학습자료 PDF</div>
-<h3>기출 문제·해설·답안 예시·따라쓰기를 한 권에 →</h3>
-<p>토목시공·건축시공·건설안전·측량및지형공간정보기술사 기출을 과목별로 묶었습니다. 맛보기 PDF로 먼저 확인하세요.</p>
-</a>
-<div class="cats">
-<a class="cat" href="/questions/">
-<div class="n">측량및지형공간정보기술사</div>
-<h3>문제 요청·모범답안 →</h3>
-<p>매일 오전 7시 하루 한 문제와 요청 답안을 봅니다.</p>
-</a>
-<a class="cat" href="/civil-questions/">
-<div class="n">토목시공기술사</div>
-<h3>문제 요청·모범답안 →</h3>
-<p>기출 문제 모범답안과 따라쓰기 PDF.</p>
-</a>
-<a class="cat" href="/building-questions/">
-<div class="n">건축시공기술사</div>
-<h3>문제 요청·모범답안 →</h3>
-<p>기출 문제 모범답안과 따라쓰기 PDF.</p>
-</a>
-<a class="cat" href="/safety-questions/">
-<div class="n">건설안전기술사</div>
-<h3>문제 요청·모범답안 →</h3>
-<p>기출 문제 모범답안과 따라쓰기 PDF.</p>
-</a>
+<div class="tiles"><a class="tile " href="/questions/"><span><small>바로가기</small><b>측량및지형공간정보</b></span><span class="ic" aria-hidden="true">측</span></a><a class="tile g" href="/civil-questions/"><span><small>바로가기</small><b>토목시공</b></span><span class="ic" aria-hidden="true">토</span></a><a class="tile a" href="/building-questions/"><span><small>바로가기</small><b>건축시공</b></span><span class="ic" aria-hidden="true">건</span></a><a class="tile " href="/safety-questions/"><span><small>바로가기</small><b>건설안전</b></span><span class="ic" aria-hidden="true">안</span></a><a class="tile g" href="/ai-education/"><span><small>바로가기</small><b>AI 교육 교재</b></span><span class="ic" aria-hidden="true">AI</span></a></div>
+<div class="grid">
+<div class="box c6" id="exam"><div class="in" style="padding-bottom:10px"><h2>기술사 시험 · 함께 공부하기</h2><p class="sub" style="margin:0">과목별 기출 문제를 매일 한 문제씩 풀고, 읽은 사람이 요청한 문제도 함께 정리합니다.</p></div><ul class="subjects"><li><a class="row" href="/study/"><span class="name">과목별 학습자료 PDF</span><span class="go">학습자료 보기</span><span class="desc">토목시공·건축시공·건설안전·측량및지형공간정보기술사 기출, 해설, 답안 예시, 따라쓰기를 한 권에 묶었습니다. 맛보기 PDF로 먼저 확인하세요.</span></a></li><li><a class="row" href="/questions/"><span class="name">측량및지형공간정보기술사</span><span class="go">문제 요청·모범답안</span><span class="desc">측지·GNSS·사진측량·LiDAR·GIS 기출을 매일 오전 7시에 한 문제씩 정리합니다.</span></a></li><li><a class="row" href="/civil-questions/"><span class="name">토목시공기술사</span><span class="go">문제 요청·모범답안</span><span class="desc">토공·기초·콘크리트·교량 등 시공 기출의 학습용 답안과 따라쓰기 PDF.</span></a></li><li><a class="row" href="/building-questions/"><span class="name">건축시공기술사</span><span class="go">문제 요청·모범답안</span><span class="desc">골조·마감·공정·품질관리 기출의 학습용 답안과 따라쓰기 PDF.</span></a></li><li><a class="row" href="/safety-questions/"><span class="name">건설안전기술사</span><span class="go">문제 요청·모범답안</span><span class="desc">안전관리 제도·재해 예방·현장 점검 기출의 학습용 답안과 따라쓰기 PDF.</span></a></li></ul></div>
+<div class="box c6" id="ai-education"><div class="in" style="padding-bottom:10px"><h2>AI 교육자료</h2><p class="sub" style="margin:0">고교 교사와 학생이 따라 하는 30분 AI 활용 실습</p></div><a class="course" href="/ai-education/"><p class="kicker">내용 14장 + 화면 예시 14장</p><h3>핵심 내용과 프롬프트, 화면 예시 보기</h3><p>Claude Code와 Codex, Prompt Master, 게임 제작과 HWPX 보고서 작성을 순서대로 살펴봅니다. 프롬프트를 복사하고 관련 화면 예시를 확인할 수 있습니다.</p><span class="go">교재 열기</span></a><div class="readiness-links"><h3>실습을 이해하는 학습 해설</h3><p>작업 순서와 확인 방법을 설명하는 자체 학습자료입니다.</p><ul><li><a href="/ai-education/guides/request-and-check/">요청에서 결과 확인까지: AI 실습을 진행하는 방법</a></li><li><a href="/ai-education/guides/agent-tools/">에이전트, 스킬, MCP와 플러그인의 역할 구분</a></li><li><a href="/ai-education/guides/game-verification/">게임 실습에서 이동, 충돌과 다시 시작 확인</a></li><li><a href="/ai-education/guides/hwpx-report/">HWPX 양식을 보존하며 실습 보고서 작성</a></li></ul></div></div>
 </div>
-</section>
-<section>
-<h2>기술사 수험서 찾아보기</h2>
-<p class="sub">기출 답안과 함께 볼 시험별 수험서를 쿠팡에서 찾아볼 수 있습니다.</p>
-<div class="cats">
-<a class="cat" href="https://link.coupang.com/a/iAx76pkRxI" rel="sponsored noopener" target="_blank">
-<div class="n">📚 토목시공기술사</div>
-<h3>수험서 보기 →</h3>
-</a>
-<a class="cat" href="https://link.coupang.com/a/iAx78RlmSq" rel="sponsored noopener" target="_blank">
-<div class="n">📚 건축시공기술사</div>
-<h3>수험서 보기 →</h3>
-</a>
-<a class="cat" href="https://link.coupang.com/a/iAx8bcFZts" rel="sponsored noopener" target="_blank">
-<div class="n">📚 건설안전기술사</div>
-<h3>수험서 보기 →</h3>
-</a>
-<a class="cat" href="https://link.coupang.com/a/iAx8dM6zdY" rel="sponsored noopener" target="_blank">
-<div class="n">📚 측량및지형공간정보기술사</div>
-<h3>수험서 보기 →</h3>
-</a>
+<div class="grid"><div class="box c12"><div class="in"><div class="editorial-intro in" id="site-introduction"><h2>자료를 읽고 직접 확인하는 학습 공간</h2><p>공간정보와 AI를 재난안전 분야의 학습과 실무에 연결하는 방법을 정리하는 개인 교육 사이트입니다. 설명을 읽는 데서 끝나지 않도록 입력 자료, 수행 과정, 확인 기준을 함께 싣습니다.</p><p>크게 두 갈래입니다. 하나는 측량및지형공간정보·토목시공·건축시공·건설안전기술사 기출 문제를 과목별로 모아 학습용 답안과 따라쓰기 PDF로 정리한 기술사 학습자료입니다. 다른 하나는 고교 교사와 학생이 30분 안에 따라 할 수 있게 만든 AI 활용 실습 교재와 그 해설입니다.</p><p>학습용 예시와 실제 확인 결과는 구분해 적고, 제도와 제품 기능은 원문 출처에서 다시 확인하도록 안내합니다. 작성 방식과 확인 범위는 <a href="/about/">사이트 소개 및 작성 원칙</a>에, 오류와 출처 문의는 <a href="/contact/">문의 안내</a>에 있습니다.</p></div></div></div></div>
+<div class="grid">
+<div class="box c6"><div class="in" style="padding-bottom:12px"><h2>기술사 수험서 찾아보기</h2><p class="sub" style="margin:0">기출 답안과 함께 볼 시험별 수험서를 쿠팡에서 찾아볼 수 있습니다.</p></div><ul class="inline-links"><li><a href="https://link.coupang.com/a/iAx76pkRxI" rel="sponsored noopener" target="_blank">토목시공기술사 수험서</a></li><li><a href="https://link.coupang.com/a/iAx78RlmSq" rel="sponsored noopener" target="_blank">건축시공기술사 수험서</a></li><li><a href="https://link.coupang.com/a/iAx8bcFZts" rel="sponsored noopener" target="_blank">건설안전기술사 수험서</a></li><li><a href="https://link.coupang.com/a/iAx8dM6zdY" rel="sponsored noopener" target="_blank">측량및지형공간정보기술사 수험서</a></li></ul><p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div>
+<div class="box c6"><div class="in" style="padding-bottom:10px"><h2>채널</h2><p class="sub" style="margin:0">기술사 답안 원문은 티스토리, 영상은 유튜브에 올립니다.</p></div><dl class="channels"><div><dt>티스토리(답안 원문)</dt><dd><a href="https://na-geoai.tistory.com/" rel="noopener" target="_blank">na-geoai.tistory.com</a></dd></div><div><dt>유튜브</dt><dd><a href="https://www.youtube.com/@geoai-safety" rel="noopener" target="_blank">@geoai-safety</a></dd></div><div><dt>GeoAI 블로그</dt><dd><a href="https://geoaina.blogspot.com/" rel="noopener" target="_blank">geoaina.blogspot.com</a></dd></div><div><dt>재난안전학과 블로그</dt><dd><a href="https://smuds2026.blogspot.com/" rel="noopener" target="_blank">smuds2026.blogspot.com</a></dd></div></dl></div>
 </div>
-<p style="margin:10px 0 0;text-align:center;font-size:12.5px;color:var(--muted)">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-</section>
-<section>
-<h2>잠깐 쉬어 가기</h2>
-<a class="cat" href="/dinner/">
-<div class="n">메뉴 룰렛 · 주변 맛집</div>
-<h3>🍽️ 오늘 저녁 뭐 먹지? →</h3>
-<p>룰렛을 돌려 메뉴를 정하고, 지도·쿠팡이츠로 바로 이어집니다.</p>
-</a>
-</section>
-<section>
-<h2>무엇을 다루나요</h2>
-<p class="sub">개념부터 도구 사용법까지, 다섯 갈래로 나눠 씁니다.</p>
-<div class="cats" id="cats"></div>
-</section>
-<section>
-<h2>최신 글</h2>
-<p class="sub">블로그에 올라온 글을 그대로 가져옵니다.</p>
-<div class="posts" id="posts"><p class="state">불러오는 중…</p></div>
-<a class="more" href="https://geoaina.blogspot.com/" rel="noopener" target="_blank">
-      블로그에서 전체 보기 →</a>
-</section>
-<section>
-<h2>채널</h2>
-<p class="sub">같은 내용을 글과 영상으로 함께 올립니다.</p>
-<div class="links">
-<a class="link" href="https://geoaina.blogspot.com/" rel="noopener" target="_blank">
-        📝 블로그<span>geoaina.blogspot.com</span></a>
-<a class="link" href="https://na-geoai.tistory.com/" rel="noopener" target="_blank">
-        📰 티스토리<span>na-geoai.tistory.com</span></a>
-<a class="link" href="https://www.youtube.com/@geoai-safety" rel="noopener" target="_blank">
-        📺 유튜브<span>@geoai-safety</span></a>
-<a class="link" href="https://smuds2026.blogspot.com/" rel="noopener" target="_blank">
-        🏫 재난안전학과 블로그<span>smuds2026.blogspot.com</span></a>
-</div>
-</section>
-<section>
-<h2>추천 상품</h2>
-<p class="sub">쿠팡에서 관심 있을 만한 상품을 골라 보여 줍니다.</p>
-<!-- 쿠팡 파트너스 다이나믹 배너: 고객 관심 기반 추천 · 추천 상품 피드 (2026-11-11, 이전 1037669 안전용품 캐러셀 대신) -->
-<div style="width:100%;max-width:680px;margin:0 auto">
-<script src="https://ads-partners.coupang.com/g.js"></script>
-<script>
-        new PartnersCoupang.G({"id":1049195,"template":"carousel","trackingCode":"AF2456793","width":"100%","height":"140","tsource":""});
-      </script>
-</div>
-<p style="margin:10px 0 0;text-align:center;font-size:12.5px;color:var(--muted)">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-</section>
 </main>
-<footer class="wrap">
-<p>개인이 운영하는 블로그입니다. 여기 실린 내용은 학습과 참고를 위한 일반적인 설명이며,<br/>
-     실제 재난 대응과 행정 문서는 소관 기관의 최신 지침을 따라야 합니다.</p>
-<p><a href="/links/">전체 채널 모음</a> · <a href="mailto:ds2eye@gmail.com">ds2eye@gmail.com</a></p>
-</footer>
-<script>
-const BLOG = 'https://geoaina.blogspot.com';
-const CATS = [
-  ['GeoAI 개념및실습', '공간 AI의 기본 개념과 직접 따라 하는 실습'],
-  ['GIS 도구',        'QGIS·파이썬·공개 데이터를 실제로 다루기'],
-  ['재난 현장 활용',   '홍수·산사태·산불·폭염을 공간정보로 읽기'],
-  ['생성형AI 사용법',  '업무에 쓸 때의 요령과 지켜야 할 선'],
-  ['안전한국훈련 실무', '훈련 문서를 만들고 검토하는 절차'],
-];
-
-document.getElementById('cats').innerHTML = CATS.map(([name, desc], i) => `
-  <a class="cat" href="${BLOG}/search/label/${encodeURIComponent(name)}">
-    <div class="n">0${i + 1}</div>
-    <h3>${name}</h3>
-    <p>${desc}</p>
-  </a>`).join('');
-
-const esc = s => String(s).replace(/[&<>"]/g, c =>
-  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-// Blogger 피드에는 CORS 헤더가 없어 fetch 로는 못 읽는다.
-// Blogger 가 주는 JSONP(alt=json-in-script)를 script 태그로 불러온다.
-function loadPosts() {
-  const cb = 'geoaiFeed' + Date.now();
-  const s = document.createElement('script');
-  const done = ok => { delete window[cb]; s.remove(); if (!ok) showError(); };
-  const timer = setTimeout(() => done(false), 8000);
-  window[cb] = d => { clearTimeout(timer); try { render(d); done(true); } catch (e) { done(false); } };
-  s.onerror = () => { clearTimeout(timer); done(false); };
-  s.src = `${BLOG}/feeds/posts/default?alt=json-in-script&callback=${cb}&max-results=6`;
-  document.head.appendChild(s);
-}
-
-function showError() {
-  document.getElementById('posts').innerHTML =
-    `<p class="state">글 목록을 불러오지 못했습니다.
-       <a href="${BLOG}" target="_blank" rel="noopener">블로그에서 바로 보기 →</a></p>`;
-}
-
-function render(d) {
-    const items = ((d.feed && d.feed.entry) || []).map(e => {
-      const cats = (e.category || []).map(c => c.term);
-      return {
-        title: e.title.$t,
-        url: (e.link.find(l => l.rel === 'alternate') || {}).href || BLOG,
-        date: (e.published.$t || '').slice(0, 10),
-        cat: CATS.map(c => c[0]).find(c => cats.includes(c)) || '',
-      };
-    });
-    if (!items.length) throw new Error('empty');
-    document.getElementById('posts').innerHTML = items.map(p => `
-      <a class="post" href="${esc(p.url)}" target="_blank" rel="noopener">
-        <div class="meta">${esc(p.date)}${p.cat ? `<span class="tag">${esc(p.cat)}</span>` : ''}</div>
-        <p class="t">${esc(p.title)}</p>
-      </a>`).join('');
-}
-
-loadPosts();
-</script>
-<footer class="site-footer"><nav aria-label="운영 안내" class="site-nav"><a href="/about/">사이트 소개 및 작성 원칙</a><a href="/contact/">문의·오류 신고</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용 안내</a></nav><p>재난안전과 GeoAI | 개인 운영 교육 사이트 | <a href="mailto:ds2eye@gmail.com">ds2eye@gmail.com</a></p></footer></body>
+<footer class="site-footer"><nav aria-label="운영 안내" class="site-nav"><a href="/about/">사이트 소개 및 작성 원칙</a><a href="/contact/">문의·오류 신고</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용 안내</a><a href="/links/">전체 채널 모음</a></nav><p>개인이 운영하는 교육 사이트입니다. 실린 내용은 학습과 참고를 위한 일반적인 설명이며, 실제 재난 대응과 행정 문서는 소관 기관의 최신 지침을 따라야 합니다.</p><p>재난안전과 GeoAI | <a href="mailto:ds2eye@gmail.com">ds2eye@gmail.com</a></p></footer></body>
 </html>

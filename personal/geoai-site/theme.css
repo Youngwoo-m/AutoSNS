@@ -1,0 +1,96 @@
+/* 세명대 포털(Setopia) 대시보드 디자인 언어를 사이트 전체에 적용하는 공통 스타일
+   - 왼쪽 로열블루 사이드바 + 노란 그룹 제목, 연한 회색 바탕, 흰 카드, 인디고 버튼 */
+html:root:root:root{
+  color-scheme:light;
+  --smu:#0033a0;--smu-dark:#00266f;--indigo:#556ee6;--indigo-dark:#3f56c4;--band:#d9e0fb;--bandink:#1f2a5c;
+  --yellow:#ffd84d;--green:#34c38f;--amber:#f1b44c;
+  --navy:#1f2a5c;--teal:#556ee6;--ink:#1a1a1a;--muted:#5d6577;--line:#e4e7ef;--paper:#fff;--bg:#f8f8fb;
+  --card:#fff;--brand:#556ee6;--brand-deep:#0033a0;--accent:#d9e0fb;
+}
+html:root:root:root body{
+  background:#f8f8fb;color:#1a1a1a;
+  font-family:"Pretendard","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+  word-break:keep-all;overflow-wrap:anywhere;
+}
+body.has-side{padding-left:240px}
+body.doc{font-size:18px;line-height:1.8}
+a{color:#3f56c4}
+a:focus-visible,button:focus-visible{outline:3px solid #556ee6;outline-offset:3px}
+
+/* 사이드바 */
+.side{position:fixed;inset:0 auto 0 0;width:240px;background:#0033a0;color:#fff;overflow-y:auto;z-index:50;font-size:14px;line-height:1.5}
+.side-brand{display:flex;align-items:center;gap:10px;padding:18px 18px 14px;color:#fff;text-decoration:none;font-weight:800;font-size:17px;letter-spacing:-.03em}
+.side-brand img{width:34px;height:34px;border-radius:50%;background:#fff;padding:2px;flex:none}
+.side summary{display:none}
+.side nav{display:block;padding:0 0 24px;margin:0;max-width:none}
+.side .side-h{margin:14px 0 4px;padding:6px 18px;color:#ffd84d;font-weight:800;font-size:14px;letter-spacing:-.02em}
+.side nav a{display:block;color:#dfe8ff;text-decoration:none;padding:8px 18px 8px 26px;font-size:14px;font-weight:500;border:0;border-radius:0;background:transparent}
+.side nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.side nav a[aria-current="page"]{background:rgba(255,255,255,.18);color:#fff;font-weight:800;box-shadow:inset 3px 0 0 #ffd84d}
+.side .visit-count{display:block;margin:16px 18px 0;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;text-align:center}
+.side .visit-count[hidden]{display:none}
+.topstrip{height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 24px;background:#fff;box-shadow:0 1px 0 #e4e7ef;color:#5d6577;font-size:13px}
+.topstrip b{color:#0033a0;font-weight:800}
+@media(max-width:900px){
+  body.has-side{padding-left:0}
+  .side{position:static;width:auto;overflow:visible}
+  .side summary{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;color:#fff;font-weight:800;cursor:pointer;list-style:none;border-top:1px solid rgba(255,255,255,.2)}
+  .side summary::after{content:"펼치기";font-size:12px;font-weight:500;color:#cfdcff}
+  .side details[open] summary::after{content:"접기"}
+  .side-brand{padding-bottom:12px}
+}
+
+/* 제목 머리글: 포털의 Welcome 카드 띠 색 */
+body>header:not(.nav),main>header:first-child{
+  background:#d9e0fb;color:#1f2a5c;box-shadow:0 0 0 100vmax #d9e0fb;clip-path:inset(0 -100vmax);border-radius:0;
+}
+body>header:not(.nav) h1,main>header:first-child h1{color:#0033a0;font-size:clamp(24px,3.2vw,34px);letter-spacing:-.045em;line-height:1.3}
+body>header:not(.nav)>p,body>header:not(.nav)>.meta,main>header:first-child>p{color:#3b4a86}
+body>header:not(.nav) a{color:#0033a0}
+body>header:not(.nav) nav a{background:#fff;border:1px solid #b9c5f2;color:#0033a0;border-radius:6px}
+body>header:not(.nav) nav a:hover{background:#556ee6;color:#fff;border-color:#556ee6}
+body>header:not(.nav) :is(h1,h2,h3){color:#0033a0}
+body>header:not(.nav):not(:has(h1)){padding-block:10px}
+body>header:not(.nav):not(:has(h1)) .meta{margin:0}
+
+/* 카드 */
+article,main>section,.panel,.readiness-links,.editorial-intro,.article-list a,.card,.inside li,.kind,.kind-card{
+  border:1px solid #e4e7ef;border-radius:6px;box-shadow:0 .75rem 1.5rem rgba(18,38,63,.03);
+}
+main>section,article,.panel,.card,.readiness-links,.article-list a{background:#fff}
+h1,h2,h3{color:#1f2a5c}
+h2{letter-spacing:-.035em}
+.meta{color:#5d6577}
+.readiness-links a,.editorial-intro a,.request-privacy a{color:#3f56c4}
+body>.readiness-links{max-width:1120px;margin:24px auto 0;width:min(100% - 32px,1120px)}
+
+/* 인용·코드·표 */
+pre{background:#eef1fd;border-left:4px solid #556ee6;border-radius:6px;color:#1a1a1a}
+th{background:#eef1fd;color:#1f2a5c}
+th,td{border-color:#e4e7ef}
+hr{border-color:#e4e7ef}
+
+/* 버튼 */
+button{background:#556ee6;color:#fff;border:1px solid #556ee6;border-radius:4px;font-weight:700}
+button:hover{background:#3f56c4;border-color:#3f56c4}
+.button,.hero .button{background:#556ee6;color:#fff;border-radius:4px}
+.hero .button{background:#ffd84d;color:#1a1a1a}
+.button:hover{background:#3f56c4}.hero .button:hover{background:#ffe27a}
+
+/* 문제 풀이 페이지 머리글 */
+.hero{background:linear-gradient(106deg,#0033a0 22%,#00266f)!important;border-radius:6px}
+.hero h1 strong,.hero .eyebrow{color:#d9e0fb}
+.hero .eyebrow span{background:#ffd84d}
+.hero-note,.hero .intro{color:#d6e0fb}
+.brand b{color:#0033a0}
+.state.on{background:#556ee6}
+.bar i{background:#556ee6}
+.demo{background:#eef1fd;border-color:#c6d0f7}
+
+/* 하단 */
+.site-footer,footer{color:#5d6577}
+.site-footer{background:#fff;border-top:1px solid #e4e7ef;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}
+.site-footer a{color:#3f56c4}
+@media(max-width:650px){body.doc{font-size:17px}}
+.hero h1,.hero h2,.hero h3{color:#fff}
+.hero h1 strong{color:#d9e0fb}
