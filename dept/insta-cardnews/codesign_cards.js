@@ -28,16 +28,21 @@ for (const P of D.pages) {
   const rangesOf = (s, words, color) => (words || []).map(w => { const f = s.indexOf(w); return { from: f, to: f + w.length, color }; }).filter(x => x.from >= 0);
   const rightAlign = async (b) => { const { width } = await engine.design.measure(b); const { position } = await engine.design.getProps(b, ['position']); await engine.design.setProps(b, { position: { x: W - M - width, y: position.y } }); };
 
+  // 게이트웨이 디오라마 그림(2026-12-13) — 글자보다 먼저 만들어 맨 아래에 깐다. 남색 덮개는 파이썬이 구워 둔다.
+  const off = P.img ? P.img.off : 0;
+  if (P.img) await mk('aiimg', { width: W, height: P.img.h, position: { x: 0, y: 0 }, shape: 'rect', fill: { type: 'image', uri: P.img.uri } });
+
   // 공통 틀: 위쪽 칩·쪽번호, 아래쪽 줄·로고·넘겨 보기
-  if (P.kind !== 'cover') {
+  if (P.kind !== 'cover' && !P.img) {
     const ghost = await mk('ghost', { widthMode: 'Auto', heightMode: 'Auto', position: { x: 600, y: 40 }, text: T(fP, pad2(P.n), 300, hex(C.accent, 0.05), 1.0) });
     const gm = await engine.design.measure(ghost);
     await engine.design.setProps(ghost, { position: { x: W - gm.width + 20, y: 60 } });
   }
-  await mk('label', { widthMode: 'Auto', heightMode: 'Auto', position: { x: M, y: M }, text: T(fP, D.chip, 26, hex(C.sub), 1.3) });
-  await rightAlign(await mk('pager', { widthMode: 'Auto', heightMode: 'Auto', position: { x: 900, y: M }, text: T(fP, pad2(P.n) + ' / ' + pad2(D.total), 26, hex(C.sub), 1.3, { letterSpacing: 0.06 }) }));
+  await mk('label', { widthMode: 'Auto', heightMode: 'Auto', position: { x: M, y: M }, text: T(fP, D.chip, 26, hex(P.img ? C.ink : C.sub), 1.3) });
+  await rightAlign(await mk('pager', { widthMode: 'Auto', heightMode: 'Auto', position: { x: 900, y: M }, text: T(fP, pad2(P.n) + ' / ' + pad2(D.total), 26, hex(P.img ? C.ink : C.sub), 1.3, { letterSpacing: 0.06 }) }));
   await mk('rulebot', { width: W - 2*M, height: 2, position: { x: M, y: 924 }, shape: 'rect', fill: { type: 'color', color: { value: hex(C.rule) } } });
   if (D.logo) await mk('logo', { width: 188, height: 52, position: { x: M, y: 952 }, shape: 'rect', fill: { type: 'image', uri: D.logo } });
+  if (P.img) await rightAlign(await mk('ainote', { widthMode: 'Auto', heightMode: 'Auto', position: { x: 800, y: P.kind === 'cover' ? 236 : P.img.h - 70 }, text: T(fP, 'AI 생성 그림', 20, hex(C.ink, 0.85), 1.3) }));
   if (P.n < D.total) await rightAlign(await mk('swipe', { widthMode: 'Auto', heightMode: 'Auto', position: { x: 800, y: 962 }, text: T(fP, '넘겨 보기 →', 26, hex(C.sub), 1.3) }));
 
   let y;
@@ -53,8 +58,8 @@ for (const P of D.pages) {
       y = bm.y + bm.height;
     }
   } else {
-    await mk('accentbar', { width: 64, height: 8, position: { x: M, y: 186 }, shape: 'rect', fill: { type: 'color', color: { value: hex(C.accent) } } });
-    const head = await mk('heading', { widthMode: 'Absolute', heightMode: 'Auto', width: W - 2*M, position: { x: M, y: 214 }, text: T(fP, P.heading, P.headSize, hex(C.ink), 1.2, { letterSpacing: -0.02 }) });
+    await mk('accentbar', { width: 64, height: 8, position: { x: M, y: 186 + off }, shape: 'rect', fill: { type: 'color', color: { value: hex(C.accent) } } });
+    const head = await mk('heading', { widthMode: 'Absolute', heightMode: 'Auto', width: W - 2*M, position: { x: M, y: 214 + off }, text: T(fP, P.heading, P.headSize, hex(C.ink), 1.2, { letterSpacing: -0.02 }) });
     const hm = await engine.design.measure(head);
     y = hm.y + hm.height + 36;
     const gap = P.rowGap;

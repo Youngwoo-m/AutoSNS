@@ -32,6 +32,13 @@ run_weekly.py         위 단계를 묶은 주간 엔트리 (스케줄러가 호
   - Windows 에서 npx 캐시의 `resource-route.js` 경로 버그를 실행 전에 자동으로 고친다(원본 `.orig`).
   - 실패하면 로그에 「Codesign 카드 실패 → 로컬 렌더러로」를 남기고 아래 로컬 렌더러로 만든다.
   - 인포그래픽 장·표지 사진은 아직 Codesign 경로에 없다.
+  - **디오라마 그림(2026-12-13, `card_images.py`)**: 세명대 게이트웨이 Gemini 이미지로 표지 + 뉴스 카드 최대 2장의 위쪽 띠에
+    디오라마 그림을 깐다(16:9 → 표지 420px·뉴스 300px, 아래는 남색 덮개, 그림 위 글자는 흰색, 'AI 생성 그림' 표기).
+    먼저 그림 없이 그려 글 끝이 띠(120px 내림)를 넣어도 900px 안에 드는 카드만 고르고, 그래도 넘치면 그림을 뺀다.
+    장면 설명은 CLI(주 모형)가 쓰고, 대비·교육·대응 장면만·안전수칙 지키는 인물·간판 글자 없음. 1장 39크레딧(월 할당만, 구매분 안 씀).
+    그림은 `cards_<stamp>/_ai_raw_*` 에 남아 다시 렌더할 때 재사용. 실패하면 그림 없는 카드로 그대로 간다.
+    켜기: config `"card_images": {"enabled": true}`(기본 꺼짐, `"max"` 3, `"editions"` ["disaster"] — AI판은 "ai" 추가).
+    시험: `set AX_CARD_IMAGES=1` 후 `python render_cards_codesign.py posts/<stamp>.json`.
 - `"local"` (대체): setup 폴더의 `assets/FONTS/` 에 있는 **KoPubWorld Dotum** 폰트로 직접 렌더.
   단어 중간 줄바꿈·한 글자 위도우를 CSS(word-break:keep-all + text-wrap:pretty)+JS 오토핏으로
   원천 차단. Gamma 크레딧 불필요.

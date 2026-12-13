@@ -193,7 +193,7 @@ def patch_npx_cache():
         log(f"codesign-mcp Windows 경로 패치 적용: {n}곳")
 
 
-async def _render(specs, out_dir, fd, chip, title):
+async def _render(specs, out_dir, fd, chip, title, imgs=None):
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
     cmd = "npx.cmd" if os.name == "nt" else "npx"
@@ -207,13 +207,23 @@ async def _render(specs, out_dir, fd, chip, title):
                      "kop": json.loads(await add(os.path.join(fd, KOP_FILE)))["uri"]}
             logo = _white_logo(out_dir)
             logo_uri = json.loads(await add(logo))["uri"] if logo else ""
+            # 게이트웨이 디오라마 그림(card_images.prepare, 2026-12-13). 넣으면 넘치는 카드는 글자를 줄이지 않고 그림을 뺀다.
+            imgs = dict(imgs or {})
+            img_uri = {}
+            for k, v in list(imgs.items()):
+                try:
+                    img_uri[k] = json.loads(await add(v["path"]))["uri"]
+                except Exception as e:  # noqa: BLE001
+                    log(f"카드 그림 {k}장 등록 실패 → 그림 없이: {type(e).__name__}")
+                    imgs.pop(k)
             total = len(specs)
             scale = {i + 1: 1.0 for i in range(total)}
             todo = list(range(1, total + 1))
-            parent, pages = None, {}
+            parent, pages, bottoms = None, {}, {}
             for attempt in range(5):
                 D = {"fonts": fonts, "logo": logo_uri, "chip": chip, "total": total,
-                     "pages": [_layout(specs[k - 1], k, scale[k], fd) for k in todo]}
+                     "pages": [_with_img(_layout(specs[k - 1], k, scale[k], fd), imgs.get(k), img_uri.get(k))
+                               for k in todo]}
                 code = f"const D = {json.dumps(D, ensure_ascii=False)};\n" + src
                 args = {"parent": parent, "code": code, "render": False, "note": f"카드 {todo} (시도 {attempt + 1})"}
                 if parent is None:
@@ -226,12 +236,19 @@ async def _render(specs, out_dir, fd, chip, title):
                 res = json.loads(m.group(1))
                 for x in res:
                     pages[x["n"]] = x["page"]
+                    bottoms[x["n"]] = x["bottom"]
                 todo = [x["n"] for x in res if x["over"]]
                 if not todo:
                     break
                 for k in todo:
+                    if k in imgs:            # 그림 띠 때문에 넘쳤을 수 있다 → 같은 크기로 그림만 빼고 다시
+                        imgs.pop(k)
+                        log(f"Codesign 카드 {k}쪽 넘침 → 그림을 빼고 다시")
+                        continue
                     scale[k] *= 0.9
-                log(f"Codesign 카드 {todo}쪽 넘침 → 글자 {round(scale[todo[0]] * 100)}%로 다시")
+                shrink = [k for k in todo if scale[k] < 1]
+                if shrink:
+                    log(f"Codesign 카드 {shrink}쪽 넘침 → 글자 {round(scale[shrink[0]] * 100)}%로 다시")
             if todo:
                 log(f"Codesign 카드 {todo}쪽은 줄여도 조금 넘칩니다(그대로 씀)")
             pngs = []
@@ -239,7 +256,15 @@ async def _render(specs, out_dir, fd, chip, title):
                 out = os.path.join(out_dir, f"{k:02d}.png")
                 await _call(s, "export", {"format": "png", "revision": parent, "blockId": pages[k], "outPath": out})
                 pngs.append(out)
-            return pngs, parent
+            return pngs, parent, sorted(imgs), bottoms
+
+
+def _with_img(P, info, uri):
+    if info and uri:
+        from card_images import BAND_H, BAND_OFF, COVER_H
+        P["img"] = {"uri": uri, "kind": info["kind"], "h": BAND_H if info["kind"] == "band" else COVER_H,
+                    "off": BAND_OFF if info["kind"] == "band" else 0}
+    return P
 
 
 def make_cards(data):
@@ -261,9 +286,26 @@ def make_cards(data):
     if os.name == "nt":
         patch_npx_cache()
     tout = (cfg.get("codesign", {}) or {}).get("timeout_sec", 600)
-    pngs, rev = asyncio.run(asyncio.wait_for(_render(specs, out_dir, fd, chip, data.get("title") or ""), tout))
+    run = lambda im: asyncio.run(asyncio.wait_for(_render(specs, out_dir, fd, chip, data.get("title") or "", im), tout))
+    pngs, rev, used, bottoms = run({})
+    # 게이트웨이 그림(2026-12-13): 그림 없이 그린 결과로 띠가 들어갈 카드만 골라 만든 뒤 다시 그린다.
+    # 그림은 codesign 제한 시간 밖에서 만들고, 실패하면 처음 그린 카드를 그대로 쓴다.
+    try:
+        from card_images import prepare, settings
+        imgs = prepare(data, specs, out_dir, bottoms) if settings()[0] else {}
+    except Exception as e:  # noqa: BLE001
+        log(f"카드 그림 건너뜀: {type(e).__name__}")
+        imgs = {}
+    if imgs:
+        try:
+            pngs, rev, used, _ = run(imgs)
+        except Exception as e:  # noqa: BLE001
+            log(f"그림 넣은 카드 렌더 실패 → 그림 없는 카드 사용: {type(e).__name__}: {str(e)[:120]}")
+            pngs, rev, used, _ = run({})
     data["images"] = pngs
     data["codesign_revision"] = rev
+    if used:
+        data["ai_image_cards"] = used
     log(f"카드 PNG {len(pngs)}장 준비(Codesign, revision {rev}): {out_dir}")
     return pngs
 

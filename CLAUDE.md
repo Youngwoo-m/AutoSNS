@@ -53,6 +53,8 @@
 Max 구독(`claude -p`)으로 보내고, 안 되면 Anthropic 키로 간다. 그림이 든 요청과 콘솔 에이전트(도구 호출)도
 claude CLI 로 먼저 보낸다(그림은 파일로 넘겨 Read, 도구는 `<tool_call>` 흉내).
 게이트웨이로 글을 쓰려면 `llm_gateway.text_enabled` 를 일부러 켜야 한다.
+예외(2026-12-13 사용자 지정 「게이트웨이 키를 이용해서 품질 높이기」): 인스타 카드뉴스 디오라마 그림(`dept/insta-cardnews/card_images.py`,
+1회 최대 3장·약 120크레딧, config `card_images`)도 게이트웨이 이미지를 쓴다. 장면 설명 글은 여전히 CLI 가 쓴다.
 월 할당이 모자라면 로컬로 넘긴다(2026-11-23 사용자 지정): 디오라마 그림·클립(`dept/youtube-shorts-auto/diorama_backend.py`)과
 재난숏츠 장면(`dept/disaster-shorts/tools/video_backend.py`)은 매번 키별 월 할당을 조회해 남았으면 게이트웨이,
 없으면 로컬 FLUX 그림·Wan 2.2 영상을 쓴다. 매월 1일 할당이 다시 생기면 저절로 게이트웨이로 돌아간다.
