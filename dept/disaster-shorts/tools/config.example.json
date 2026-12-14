@@ -32,7 +32,7 @@
     "voice": "ko-KR-InJoonNeural",
     "rate": "+10%"
   },
-  "intro_outro": true,
+  "intro_outro": false,
   "captions_from_script": true,
   "hook_seconds": 2.6
 }

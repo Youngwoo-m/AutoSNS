@@ -6,6 +6,8 @@
 > ⑤ 대본은 더 짧게(한글 75~85자, 50초판 190~225자). 실행 설정 `tools/config.json` 은 비밀값이 있어 git 에 올리지 않는다 — `tools/config.example.json` 참고.
 > Remotion 글꼴은 git 에 없다: `assets/FONTS/` 의 `Pretendard-Bold.otf`(자막·훅·모션 글자 전부) 를 `remotion/public/fonts/` 에 복사한다.
 
+> **2026-12-14 사용자 지정: 숏츠에 인트로·아웃트로를 넣지 않는다**("인트로와 아웃트로 빼줘. 앞으로도 숏츠 만들 때 빼주세요."). `tools/config.json`·`config.example.json` 의 `intro_outro: false` — 훅은 본문 첫 장면(Remotion)에 얹고, 다음 편 안내는 설명란에만 남는다. 아래 '영상 구성' 표의 인트로·아웃트로 행은 옛 기준이다. 설명란 고지문은 `voice/report.json` 의 실제 음성(edge/voicebox)으로 고른다(`publish.py`).
+
 ## 영상 구성 (30초 이내)
 | 구간 | 길이 | 소스 | 비고 |
 |---|---|---|---|

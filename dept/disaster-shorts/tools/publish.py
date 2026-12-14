@@ -39,7 +39,22 @@ def yt_tags(sc):
     return [t.lstrip("#").replace(" ", "") for t in h][:4]
 
 
-def meta(sc):
+def _voicebox_used(ep_dir):
+    """나레이션 기록(voice/report.json)이 모두 Voicebox 일 때만 True(2026-12-14).
+    Voicebox 는 22~06시에만 쓰고 그 밖은 edge-tts 로 만드므로, 설정값만 보고 '교수 목소리' 고지를 붙이면 틀린다."""
+    try:
+        rep = json.load(open(os.path.join(ep_dir, "voice", "report.json"), encoding="utf-8"))
+        return bool(rep) and all(r.get("backend") == "voicebox" for r in rep)
+    except Exception:
+        return False
+
+
+def meta(sc, ep_dir=None):
+    global DISCLOSURE, DISCLOSURE_LOOP
+    if ep_dir and not _voicebox_used(ep_dir):
+        DISCLOSURE = ("※ 인트로·아웃트로는 세명대학교 재난안전학과 나영우 교수의 모습과 목소리를 바탕으로 AI로 만든 "
+                      "아바타 영상이며, 본문 나레이션은 AI 합성 음성(TTS), 본문 배경은 AI로 생성한 3D 재현 영상입니다(합성 음성·영상).")
+        DISCLOSURE_LOOP = "※ 나레이션은 AI 합성 음성(TTS)이며, 배경은 AI로 생성한 3D 재현 영상입니다(합성 음성·영상)."
     title = sc["title"]
     if "#" not in title:
         title = f"{title} #Shorts"
@@ -68,7 +83,7 @@ def upload(ep, dry_run=False, now=False):
     when = dt.datetime.now(KST) if now else publish_at(sc["date"])
     if not now and when <= dt.datetime.now(KST) + dt.timedelta(minutes=30):
         raise SystemExit(f"예약 시각이 이미 지났거나 너무 가깝습니다: {when}")
-    title, desc, tags = meta(sc)
+    title, desc, tags = meta(sc, ep_dir)
     status = {"privacyStatus": "public"} if now else {"privacyStatus": "private", "publishAt": when.astimezone(dt.timezone.utc).isoformat().replace("+00:00", "Z")}
     status.update({
               "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True,
