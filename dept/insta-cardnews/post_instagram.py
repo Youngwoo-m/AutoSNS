@@ -163,6 +163,47 @@ def _click_by_labels(driver, labels, timeout=8):
     return False
 
 
+# 2026-12-17: 왼쪽 메뉴의 '+'(새로운 게시물) 버튼이 아이콘 '게시물'(<a href="#"> 안 svg aria-label)로 바뀌었다.
+# 누르면 하위 메뉴 없이 바로 '새 게시물 만들기' 창이 뜬다. '게시물' 글자는 다른 곳에도 있어 왼쪽 메뉴 링크로만 찾는다.
+CREATE_NAV_XPATH = ("//a[.//*[local-name()='svg'][@aria-label='게시물' or @aria-label='Post'"
+                    " or @aria-label='새로운 게시물' or @aria-label='New post']]")
+
+
+def _create_dialog_open(driver):
+    try:
+        return any(el.is_displayed() for el in driver.find_elements(By.CSS_SELECTOR, "div[role='dialog']"))
+    except Exception:
+        return False
+
+
+def _click_create(driver, timeout=12):
+    """'새 게시물 만들기'를 연다. 예전 라벨 → 바뀐 왼쪽 메뉴 '게시물' 아이콘 순으로 찾는다."""
+    end = time.time() + timeout
+    while time.time() < end:
+        if _click_by_labels(driver, CREATE_LABELS, timeout=0.6):
+            return True
+        for el in driver.find_elements(By.XPATH, CREATE_NAV_XPATH):
+            try:
+                if el.is_displayed() and el.location.get("x", 999) < 400:
+                    try:
+                        el.click()
+                    except Exception:
+                        driver.execute_script("arguments[0].click();", el)
+                    return True
+            except Exception:
+                continue
+        time.sleep(0.5)
+    return False
+
+
+def _click_post_menu(driver):
+    """만들기 뒤 '게시물' 하위 메뉴가 뜨는 UI 대응. 창이 이미 열렸으면 누르지 않는다
+    (새 UI 에서는 왼쪽 메뉴 '게시물' 아이콘을 다시 누르게 되므로)."""
+    if _create_dialog_open(driver):
+        return False
+    return _click_by_labels(driver, POST_MENU_LABELS, timeout=3)
+
+
 def _file_inputs(driver, video=False):
     """쓸 만한 파일 칸을 좋은 순서로. '새 게시물 만들기' 창(role=dialog) 안의 칸을 먼저,
     영상이면 accept 에 video 가 든 칸을 먼저 둔다.
@@ -313,12 +354,12 @@ def post_carousel(data, dry_run=None):
                 "한 번 로그인해 주세요.")
 
         # 1) 새 게시물 만들기
-        if not _click_by_labels(driver, CREATE_LABELS, timeout=12):
+        if not _click_create(driver, timeout=12):
             shot(driver, "no_create_button")
             raise RuntimeError("'새로운 게시물' 버튼을 찾지 못했습니다. 스크린샷 확인.")
         time.sleep(1.5)
         # 일부 UI 는 만들기 클릭 후 '게시물' 하위 메뉴가 뜬다
-        _click_by_labels(driver, POST_MENU_LABELS, timeout=3)
+        _click_post_menu(driver)
         time.sleep(1.5)
 
         # 2) 파일 선택 (input 에 여러 경로 한번에 전달 → 캐러셀)
@@ -915,7 +956,7 @@ def post_reel(data, dry_run=None):
         # 감독 모드(data['supervised']): '새 게시물'이 안 보이면 CAPTCHA 등 챌린지일 수
         # 있으니, 사람이 브라우저 창에서 직접 해결하도록 최대 3분 대기하며 재시도한다.
         # (자동/스케줄 실행에서는 supervised=False → 기존처럼 즉시 실패.)
-        if not _click_by_labels(driver, CREATE_LABELS, timeout=12):
+        if not _click_create(driver, timeout=12):
             if data.get("supervised"):
                 shot(driver, "reel_challenge")
                 log("⚠️ '새 게시물'을 찾지 못했습니다(CAPTCHA/보안확인일 수 있음).")
@@ -923,7 +964,7 @@ def post_reel(data, dry_run=None):
                 clicked = False
                 for i in range(18):
                     time.sleep(10)
-                    if _click_by_labels(driver, CREATE_LABELS, timeout=5):
+                    if _click_create(driver, timeout=5):
                         clicked = True
                         log(f"   인증 통과 감지({(i+1)*10}s) → 게시 계속.")
                         break
@@ -934,7 +975,7 @@ def post_reel(data, dry_run=None):
                 shot(driver, "reel_no_create")
                 raise RuntimeError("'새로운 게시물' 버튼을 찾지 못했습니다.")
         time.sleep(1.5)
-        _click_by_labels(driver, POST_MENU_LABELS, timeout=3)
+        _click_post_menu(driver)
         time.sleep(1.5)
 
         # 2) 영상 파일 선택
