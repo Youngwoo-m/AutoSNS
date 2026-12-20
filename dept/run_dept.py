@@ -74,9 +74,12 @@ JOBS = {
                          "disk": "네이버블로그", "steps": [S(NB, "run_weekly.py")]},   # 뉴스 경로는 시험 옵션을 무시한다 → 시험 때는 건너뜀(2026-11-06)
     "blogcareer.daily": {"name": "학과 Blogger 진로 시리즈", "times": [(None, "08:30")], "log": (NB, "career_series.log"),
                          "disk": "블로거진로", "steps": [S(NB, "career_series.py", dry=["career_series.py", "--dry"])]},
+    "qnetcriteria.daily": {"name": "큐넷 출제기준 변경 공지 → 학과 네이버 블로그", "times": [(None, "10:20")],   # 2026-11-30 사용자 지정
+                           "log": (NB, "qnet_criteria.log"),
+                           "steps": [S(NB, "qnet_criteria_watch.py", "--go", dry=["qnet_criteria_watch.py", "--list"])]},
     "naverjobs.weekly": {"name": "채용정보(네이버·인스타·티스토리)", "times": [(0, "20:00")], "log": (NB, "jobs.log"),
                          "fence": ["dept", "naver_blog", "naverjobs.weekly"],
-                         "note": "2026-10-18 사용자가 일부러 끔 — 켜기 전에 사용자에게 확인",
+                         "note": "2026-10-18 사용자가 끔 → 2026-12-20 사용자 지시(시험 후 켜기)로 다시 켬",
                          "steps": [S(NB, "jobs_work24.py", "--go", dry=["jobs_work24.py", "--dry"]),
                                    S(IG, "jobs_insta.py", "--latest", "--go", ok_fail=True),
                                    S(NB, "tistory_jobs.py", "--latest", "--go")]},
