@@ -117,7 +117,11 @@ def main(check=False):
                 else [(f"scene{s['id']}_3d_real_{sc.get('clip_seconds', 8)}s.mp4", [], sc.get("clip_seconds", 8))])
         for fname, extra, secs in jobs:
             if not os.path.exists(os.path.join(ep_dir, "clips", fname)):
-                tool = "image_scene.py" if (sc.get("visual_mode") == "image" or s.get("media") == "image") else "veo_scene.py"
+                # 2026-12-21 사용자 지정 "숏츠 영상 클립 늘리기": config "image_scenes_as_video": true 면 그림 장면(3·4)도
+                # 켄 번스 그림(39크레딧) 대신 실제 움직이는 8초 영상(약 400크레딧)으로 만든다. 할당이 모자라면 아래에서 로컬 Wan.
+                as_video = CFG.get("image_scenes_as_video") and sc.get("visual_mode") != "image"
+                tool = ("image_scene.py" if (sc.get("visual_mode") == "image" or s.get("media") == "image") and not as_video
+                        else "veo_scene.py")
                 todo.append((tool, [ep, str(s["id"])] + extra, secs))
     # 게이트웨이 월 할당이 모두 만들 만큼 남았으면 게이트웨이, 아니면 로컬 Wan(무료). 매월 1일 할당이 다시 생기면 자동으로 돌아간다.
     import video_backend
