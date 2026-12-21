@@ -38,6 +38,7 @@ run_weekly.py         위 단계를 묶은 주간 엔트리 (스케줄러가 호
     장면 설명은 CLI(주 모형)가 쓰고, 대비·교육·대응 장면만·안전수칙 지키는 인물·간판 글자 없음. 1장 39크레딧(월 할당만, 구매분 안 씀).
     그림은 `cards_<stamp>/_ai_raw_*` 에 남아 다시 렌더할 때 재사용. 실패하면 그림 없는 카드로 그대로 간다.
     켜기: config `"card_images": {"enabled": true}`(기본 꺼짐, `"max"` 3, `"editions"` ["disaster"] — AI판은 "ai" 추가).
+    2026-12-21 "카드뉴스 그림 늘리기": 지금 config 는 `"max"` 6, 두 판 모두(회당 최대 약 234크레딧, 글 넘치는 카드는 그대로 빼고 고른다).
     시험: `set AX_CARD_IMAGES=1` 후 `python render_cards_codesign.py posts/<stamp>.json`.
 - `"local"` (대체): setup 폴더의 `assets/FONTS/` 에 있는 **KoPubWorld Dotum** 폰트로 직접 렌더.
   단어 중간 줄바꿈·한 글자 위도우를 CSS(word-break:keep-all + text-wrap:pretty)+JS 오토핏으로
