@@ -153,6 +153,48 @@ def _click_by_labels(driver, labels, timeout=8):
     return False
 
 
+# 2026-12-17: 왼쪽 메뉴의 '+'(새로운 게시물) 버튼이 아이콘 '게시물'(<a href="#"> 안 svg aria-label)로 바뀌었다.
+# 누르면 하위 메뉴 없이 바로 '새 게시물 만들기' 창이 뜬다. '게시물' 글자는 다른 곳에도 있어 왼쪽 메뉴 링크로만 찾는다.
+# (insta-cardnews/post_instagram.py 와 같은 수정, 2026-12-21)
+CREATE_NAV_XPATH = ("//a[.//*[local-name()='svg'][@aria-label='게시물' or @aria-label='Post'"
+                    " or @aria-label='새로운 게시물' or @aria-label='New post']]")
+
+
+def _create_dialog_open(driver):
+    try:
+        return any(el.is_displayed() for el in driver.find_elements(By.CSS_SELECTOR, "div[role='dialog']"))
+    except Exception:
+        return False
+
+
+def _click_create(driver, timeout=12):
+    """'새 게시물 만들기'를 연다. 예전 라벨 → 바뀐 왼쪽 메뉴 '게시물' 아이콘 순으로 찾는다."""
+    end = time.time() + timeout
+    while time.time() < end:
+        if _click_by_labels(driver, CREATE_LABELS, timeout=0.6):
+            return True
+        for el in driver.find_elements(By.XPATH, CREATE_NAV_XPATH):
+            try:
+                if el.is_displayed() and el.location.get("x", 999) < 400:
+                    try:
+                        el.click()
+                    except Exception:
+                        driver.execute_script("arguments[0].click();", el)
+                    return True
+            except Exception:
+                continue
+        time.sleep(0.5)
+    return False
+
+
+def _click_post_menu(driver):
+    """만들기 뒤 '게시물' 하위 메뉴가 뜨는 UI 대응. 창이 이미 열렸으면 누르지 않는다
+    (새 UI 에서는 왼쪽 메뉴 '게시물' 아이콘을 다시 누르게 되므로)."""
+    if _create_dialog_open(driver):
+        return False
+    return _click_by_labels(driver, POST_MENU_LABELS, timeout=3)
+
+
 def _find_file_input(driver, timeout=8):
     end = time.time() + timeout
     while time.time() < end:
@@ -320,7 +362,7 @@ def post_carousel(images, caption, *, dry_run=True, headless=False,
         _open_instagram(driver)
 
         # 1) 새 게시물 만들기
-        if not _click_by_labels(driver, CREATE_LABELS, timeout=12):
+        if not _click_create(driver, timeout=12):
             if supervised:
                 shot(driver, "challenge")
                 log("⚠️ '새 게시물' 버튼이 안 보입니다. 보안확인(CAPTCHA)일 수 있습니다.")
@@ -328,7 +370,7 @@ def post_carousel(images, caption, *, dry_run=True, headless=False,
                 ok = False
                 for i in range(18):
                     time.sleep(10)
-                    if _click_by_labels(driver, CREATE_LABELS, timeout=5):
+                    if _click_create(driver, timeout=5):
                         ok = True
                         log(f"   확인 통과({(i + 1) * 10}초) → 계속 진행합니다.")
                         break
@@ -339,7 +381,7 @@ def post_carousel(images, caption, *, dry_run=True, headless=False,
                 shot(driver, "no_create_button")
                 raise RuntimeError("'새 게시물' 버튼을 찾지 못했습니다(스크린샷 확인).")
         time.sleep(1.5)
-        _click_by_labels(driver, POST_MENU_LABELS, timeout=3)   # 하위 메뉴가 있는 UI 대응
+        _click_post_menu(driver)   # 하위 메뉴가 있는 UI 대응
         time.sleep(1.5)
 
         # 2) 파일 선택 — 여러 경로를 한 번에 넘기면 캐러셀이 된다
